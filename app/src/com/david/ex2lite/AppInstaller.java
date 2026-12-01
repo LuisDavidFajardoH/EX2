@@ -56,6 +56,71 @@ public final class AppInstaller {
         return out;
     }
 
+    /** Busca .apk en las memorias USB (raíz y hasta 2 niveles) y en Descargas. */
+    public static List<File> findUsbApks() {
+        List<File> roots = new ArrayList<>();
+        File[] vols = new File("/storage").listFiles();
+        if (vols != null) for (File v : vols) {
+            String n = v.getName();
+            if (!n.equals("emulated") && !n.equals("self")) roots.add(v);
+        }
+        roots.add(new File("/sdcard/Download"));
+        List<File> out = new ArrayList<>();
+        for (File r : roots) scan(r, 0, out);
+        return out;
+    }
+
+    private static void scan(File d, int depth, List<File> out) {
+        File[] fs = d.listFiles();
+        if (fs == null || out.size() >= 40) return;
+        java.util.Arrays.sort(fs);
+        for (File f : fs) {
+            if (f.isFile() && f.getName().toLowerCase(Locale.ROOT).endsWith(".apk")) out.add(f);
+            else if (f.isDirectory() && depth < 2 && !f.getName().startsWith(".")) scan(f, depth + 1, out);
+        }
+    }
+
+    /** "Nombre · vX" leído del propio APK, o el nombre del archivo si no se puede leer. */
+    public static String describe(Context c, File f) {
+        try {
+            android.content.pm.PackageManager pm = c.getPackageManager();
+            PackageInfo pi = pm.getPackageArchiveInfo(f.getAbsolutePath(), 0);
+            if (pi != null && pi.applicationInfo != null) {
+                pi.applicationInfo.sourceDir = f.getAbsolutePath();
+                pi.applicationInfo.publicSourceDir = f.getAbsolutePath();
+                CharSequence l = pi.applicationInfo.loadLabel(pm);
+                return l + "  ·  v" + pi.versionName;
+            }
+        } catch (Throwable ignored) {}
+        return f.getName();
+    }
+
+    /** Instala un APK suelto (de USB). Devuelve null si salió bien, o el error. Llamar desde un hilo. */
+    public static String installFile(Context c, File src) {
+        File tmp = null;
+        try {
+            if (!RootShell.available()) return "No se pudo abrir el acceso root local para instalar.";
+            String out = RootShell.run(240000, "pm install -r -d \"" + src.getAbsolutePath() + "\"");
+            if (out != null && out.toLowerCase(Locale.ROOT).contains("success")) return null;
+            // Si root no pudo leerlo directo del USB, lo copio a la caché y reintento.
+            tmp = new File(c.getCacheDir(), "usb_install.apk");
+            try (InputStream in = new java.io.FileInputStream(src); OutputStream o = new FileOutputStream(tmp)) {
+                byte[] buf = new byte[65536];
+                int n;
+                while ((n = in.read(buf)) > 0) o.write(buf, 0, n);
+            }
+            tmp.setReadable(true, false);
+            out = RootShell.run(240000, "pm install -r -d " + tmp.getAbsolutePath());
+            if (out != null && out.toLowerCase(Locale.ROOT).contains("success")) return null;
+            return "La instalación falló: " + out;
+        } catch (Throwable t) {
+            Log.w(T, "installFile", t);
+            return "No se pudo instalar: " + t.getMessage();
+        } finally {
+            if (tmp != null) tmp.delete();
+        }
+    }
+
     /** versionCode instalado, o -1 si no está instalada. */
     public static int installedCode(Context c, String pkg) {
         try {
