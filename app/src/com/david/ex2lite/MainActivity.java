@@ -90,7 +90,10 @@ public class MainActivity extends Activity {
     private Typeface fXB, fSB, fLT;
 
     private FrameLayout root;
-    private View home, soundPage, netPage, updPage, current;
+    private View home, soundPage, netPage, updPage, appsPage, current;
+    private LinearLayout appsList;
+    private View tileApps;
+    private boolean appsBusy;
 
     // inicio
     private TextView clock, dateTxt, wifiChip, ipChip, updBanner;
@@ -155,7 +158,8 @@ public class MainActivity extends Activity {
         soundPage = page("SONIDO DE BLOQUEO", soundContent());
         netPage = page("RED WI-FI", netContent());
         updPage = page("ACTUALIZAR", updContent());
-        for (View v : new View[]{home, soundPage, netPage, updPage}) {
+        appsPage = page("APPS", appsContent());
+        for (View v : new View[]{home, soundPage, netPage, updPage, appsPage}) {
             root.addView(v, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
             v.setVisibility(View.GONE);
         }
@@ -227,12 +231,13 @@ public class MainActivity extends Activity {
     }
 
     private void show(View v) {
-        for (View x : new View[]{home, soundPage, netPage, updPage}) {
+        for (View x : new View[]{home, soundPage, netPage, updPage, appsPage}) {
             x.setVisibility(x == v ? View.VISIBLE : View.GONE);
         }
         current = v;
         if (v == soundPage) refreshLock();
         if (v == netPage) showNet();
+        if (v == appsPage) loadApps();
         if (v == home) refreshAll();
     }
 
@@ -322,8 +327,10 @@ public class MainActivity extends Activity {
         LinearLayout stack = new LinearLayout(this);
         stack.setOrientation(LinearLayout.VERTICAL);
         tileNet = wideTile("RED", R.drawable.ic_wifi, () -> show(netPage));
+        tileApps = wideTile("APPS", R.drawable.ic_music, () -> show(appsPage));
         tileUpd = wideTile("ACTUALIZAR", R.drawable.ic_refresh, () -> show(updPage));
         stack.addView(tileNet, stackLp(0));
+        stack.addView(tileApps, stackLp(14));
         stack.addView(tileUpd, stackLp(14));
         LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f);
         slp.leftMargin = dp(16);
@@ -847,6 +854,103 @@ public class MainActivity extends Activity {
         launchInfo.setText("Última apertura  " + p.getString("last_launch", "-"));
         c.addView(launchInfo);
         return c;
+    }
+
+    // ------------------------------------------------------------ apps
+
+    private View appsContent() {
+        LinearLayout c = glassPanel();
+        c.setPadding(dp(24), dp(18), dp(24), dp(18));
+        TextView h = tv("APPS DISPONIBLES", 12, DIM, fSB);
+        h.setLetterSpacing(0.3f);
+        c.addView(h);
+        ScrollView sv = new ScrollView(this);
+        sv.setVerticalScrollBarEnabled(false);
+        appsList = new LinearLayout(this);
+        appsList.setOrientation(LinearLayout.VERTICAL);
+        appsList.setPadding(0, dp(12), 0, 0);
+        sv.addView(appsList);
+        c.addView(sv, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1));
+        return c;
+    }
+
+    private void loadApps() {
+        if (appsBusy) return;
+        appsList.removeAllViews();
+        appsList.addView(hint("Buscando apps en el repositorio..."));
+        new Thread(() -> {
+            java.util.List<AppInstaller.Entry> cat = null;
+            String err = null;
+            try { cat = AppInstaller.catalog(); } catch (Throwable t) { err = t.getMessage(); }
+            java.util.List<AppInstaller.Entry> fc = cat;
+            String fe = err;
+            ui.post(() -> renderApps(fc, fe));
+        }).start();
+    }
+
+    private void renderApps(java.util.List<AppInstaller.Entry> cat, String err) {
+        appsList.removeAllViews();
+        if (cat == null) {
+            appsList.addView(hint("No pude leer el catálogo (¿hay internet?). " + (err != null ? err : "")));
+            return;
+        }
+        for (AppInstaller.Entry e : cat) appsList.addView(appRow(e));
+        TouchFx.apply(appsList);
+    }
+
+    private View appRow(AppInstaller.Entry e) {
+        int have = AppInstaller.installedCode(this, e.pkg);
+        boolean installed = have >= 0, outdated = installed && have < e.versionCode;
+
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setPadding(dp(18), dp(14), dp(14), dp(14));
+        row.setBackground(rounded(FIELD, 0, 0, 16));
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lp.bottomMargin = dp(10);
+        row.setLayoutParams(lp);
+
+        LinearLayout info = new LinearLayout(this);
+        info.setOrientation(LinearLayout.VERTICAL);
+        TextView n = tv(e.name, 19, WHITE, fXB);
+        TextView d = tv(e.desc, 12, DIM, null);
+        String st = !installed ? "No instalada  ·  v" + e.versionName
+                : outdated ? "Instalada " + AppInstaller.installedName(this, e.pkg) + "  ·  hay v" + e.versionName
+                : "Instalada  ·  v" + AppInstaller.installedName(this, e.pkg);
+        TextView s = tv(st, 12, installed && !outdated ? ACCENT : DIM, fSB);
+        info.addView(n);
+        info.addView(d);
+        info.addView(s);
+        row.addView(info, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
+
+        if (installed && !outdated) {
+            Button open = ghost("ABRIR");
+            open.setOnClickListener(v -> {
+                if (!AppInstaller.open(this, e.pkg)) toast("No pude abrir " + e.name);
+            });
+            row.addView(open, new LinearLayout.LayoutParams(dp(130), dp(48)));
+        } else {
+            Button b = primary(outdated ? "ACTUALIZAR" : "INSTALAR");
+            b.setOnClickListener(v -> installApp(e, b, s));
+            row.addView(b, new LinearLayout.LayoutParams(dp(150), dp(48)));
+        }
+        return row;
+    }
+
+    private void installApp(AppInstaller.Entry e, Button b, TextView status) {
+        if (appsBusy) { toast("Ya hay una instalación en curso"); return; }
+        appsBusy = true;
+        b.setEnabled(false);
+        status.setText("Descargando...  0%");
+        new Thread(() -> {
+            String err = AppInstaller.install(this, e, pct -> ui.post(() -> status.setText(pct >= 100 ? "Verificando e instalando..." : "Descargando...  " + pct + "%")));
+            ui.post(() -> {
+                appsBusy = false;
+                toast(err == null ? e.name + " instalada" : err);
+                loadApps();
+            });
+        }).start();
     }
 
     private String versionName() {
