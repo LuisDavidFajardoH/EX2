@@ -1,7 +1,7 @@
 {
-  "versionCode": 17,
-  "versionName": "6.3",
+  "versionCode": 18,
+  "versionName": "6.4",
   "apkUrl": "https://raw.githubusercontent.com/LuisDavidFajardoH/ex2/main/update/ex2lite.apk",
-  "sha256": "58d9da4ea66cc1f64767137d1b7c941504f3f3cf8e778b71b1236ddc8e74315d",
-  "notes": "Nueva pantalla APPS: instala SmartTube desde la app (catálogo en el repo)"
+  "sha256": "ff773a8aa606976eddd15ccd1bb203f2f6418a686178802732b53b39c7e688a7",
+  "notes": "APPS: instalar cualquier .apk desde una memoria USB"
 }

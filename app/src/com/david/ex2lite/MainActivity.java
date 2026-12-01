@@ -892,10 +892,97 @@ public class MainActivity extends Activity {
         appsList.removeAllViews();
         if (cat == null) {
             appsList.addView(hint("No pude leer el catálogo (¿hay internet?). " + (err != null ? err : "")));
-            return;
+        } else {
+            for (AppInstaller.Entry e : cat) appsList.addView(appRow(e));
         }
-        for (AppInstaller.Entry e : cat) appsList.addView(appRow(e));
+        appsList.addView(usbSection());
         TouchFx.apply(appsList);
+    }
+
+    private LinearLayout usbList;
+
+    private View usbSection() {
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setPadding(0, dp(14), 0, 0);
+        LinearLayout head = new LinearLayout(this);
+        head.setGravity(Gravity.CENTER_VERTICAL);
+        TextView h = tv("DESDE USB", 12, DIM, fSB);
+        h.setLetterSpacing(0.3f);
+        head.addView(h, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
+        Button scan = ghost("BUSCAR APK");
+        scan.setOnClickListener(v -> scanUsb());
+        head.addView(scan, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(42)));
+        box.addView(head);
+        usbList = new LinearLayout(this);
+        usbList.setOrientation(LinearLayout.VERTICAL);
+        usbList.setPadding(0, dp(10), 0, 0);
+        usbList.addView(hint("Pon tus archivos .apk en una memoria USB (o en Descargas) y toca BUSCAR APK."));
+        box.addView(usbList);
+        return box;
+    }
+
+    private void scanUsb() {
+        usbList.removeAllViews();
+        usbList.addView(hint("Buscando..."));
+        new Thread(() -> {
+            java.util.List<java.io.File> fs = AppInstaller.findUsbApks();
+            java.util.List<String> names = new java.util.ArrayList<>();
+            for (java.io.File f : fs) names.add(AppInstaller.describe(this, f));
+            ui.post(() -> {
+                usbList.removeAllViews();
+                if (fs.isEmpty()) {
+                    usbList.addView(hint("No encontré archivos .apk. Revisa que la USB esté puesta y que el APK no esté dentro de muchas carpetas."));
+                    return;
+                }
+                for (int i = 0; i < fs.size(); i++) usbList.addView(usbRow(fs.get(i), names.get(i)));
+                TouchFx.apply(usbList);
+            });
+        }).start();
+    }
+
+    private View usbRow(java.io.File f, String label) {
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setPadding(dp(18), dp(12), dp(14), dp(12));
+        row.setBackground(rounded(FIELD, 0, 0, 16));
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lp.bottomMargin = dp(8);
+        row.setLayoutParams(lp);
+
+        LinearLayout info = new LinearLayout(this);
+        info.setOrientation(LinearLayout.VERTICAL);
+        TextView n = tv(label, 16, WHITE, fSB);
+        n.setSingleLine(true);
+        n.setEllipsize(TextUtils.TruncateAt.END);
+        TextView s = tv(f.getParent() + "  ·  " + (f.length() / 1048576) + " MB", 11, DIM, null);
+        s.setSingleLine(true);
+        s.setEllipsize(TextUtils.TruncateAt.MIDDLE);
+        info.addView(n);
+        info.addView(s);
+        row.addView(info, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
+
+        Button b = primary("INSTALAR");
+        b.setOnClickListener(v -> installUsb(f, b, s));
+        row.addView(b, new LinearLayout.LayoutParams(dp(150), dp(48)));
+        return row;
+    }
+
+    private void installUsb(java.io.File f, Button b, TextView status) {
+        if (appsBusy) { toast("Ya hay una instalación en curso"); return; }
+        appsBusy = true;
+        b.setEnabled(false);
+        status.setText("Instalando...");
+        new Thread(() -> {
+            String err = AppInstaller.installFile(this, f);
+            ui.post(() -> {
+                appsBusy = false;
+                b.setEnabled(true);
+                status.setText(err == null ? "Instalada" : err);
+                toast(err == null ? "Instalada" : err);
+            });
+        }).start();
     }
 
     private View appRow(AppInstaller.Entry e) {
