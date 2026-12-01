@@ -1,7 +1,7 @@
 {
-  "versionCode": 16,
-  "versionName": "6.2",
+  "versionCode": 17,
+  "versionName": "6.3",
   "apkUrl": "https://raw.githubusercontent.com/LuisDavidFajardoH/ex2/main/update/ex2lite.apk",
-  "sha256": "824e91a651da8afb641a830448c4ab03707b153a1e6ac90158fefb55efd64ad1",
-  "notes": "Nuevo tema Noche (negro y amarillo, ciudad oscura); el botón TEMA rota entre Papaya, Tron y Noche"
+  "sha256": "58d9da4ea66cc1f64767137d1b7c941504f3f3cf8e778b71b1236ddc8e74315d",
+  "notes": "Nueva pantalla APPS: instala SmartTube desde la app (catálogo en el repo)"
 }

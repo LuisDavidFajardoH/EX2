@@ -1,0 +1,14 @@
+{
+  "apps": [
+    {
+      "id": "smarttube",
+      "name": "SmartTube",
+      "desc": "YouTube sin anuncios ni Google Services",
+      "package": "org.smarttube.stable",
+      "versionName": "32.80",
+      "versionCode": 2470,
+      "apkUrl": "https://raw.githubusercontent.com/LuisDavidFajardoH/ex2/main/apps/smarttube_stable.apk",
+      "sha256": "a91a1412dc43a2ae4fd2a1ab836fcbb9a0196cf45df17d3ee5d69ef491a4f28a"
+    }
+  ]
+}
