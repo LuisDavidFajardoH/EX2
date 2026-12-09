@@ -861,9 +861,15 @@ public class MainActivity extends Activity {
     private View appsContent() {
         LinearLayout c = glassPanel();
         c.setPadding(dp(24), dp(18), dp(24), dp(18));
+        LinearLayout hrow = new LinearLayout(this);
+        hrow.setGravity(Gravity.CENTER_VERTICAL);
         TextView h = tv("APPS DISPONIBLES", 12, DIM, fSB);
         h.setLetterSpacing(0.3f);
-        c.addView(h);
+        hrow.addView(h, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
+        Button web = ghost("NAVEGADOR");
+        web.setOnClickListener(v -> startActivity(new android.content.Intent(this, BrowserActivity.class)));
+        hrow.addView(web, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(42)));
+        c.addView(hrow);
         ScrollView sv = new ScrollView(this);
         sv.setVerticalScrollBarEnabled(false);
         appsList = new LinearLayout(this);
@@ -917,7 +923,7 @@ public class MainActivity extends Activity {
         usbList = new LinearLayout(this);
         usbList.setOrientation(LinearLayout.VERTICAL);
         usbList.setPadding(0, dp(10), 0, 0);
-        usbList.addView(hint("Pon tus archivos .apk en una memoria USB (o en Descargas) y toca BUSCAR APK."));
+        usbList.addView(hint("Pon tus archivos .apk, .apkm o .xapk en una memoria USB (o en Descargas) y toca BUSCAR APK."));
         box.addView(usbList);
         return box;
     }
