@@ -849,6 +849,12 @@ public class MainActivity extends Activity {
         upd.setOnClickListener(x -> runUpdate());
         c.addView(upd, new LinearLayout.LayoutParams(dp(380), dp(56)));
 
+        Button diag = ghost("DIAGNÓSTICO DE VIDEO");
+        diag.setOnClickListener(x -> runDiag());
+        LinearLayout.LayoutParams dl = new LinearLayout.LayoutParams(dp(380), dp(48));
+        dl.topMargin = dp(12);
+        c.addView(diag, dl);
+
         launchInfo = tv("", 11, DIM, null);
         launchInfo.setGravity(Gravity.CENTER);
         launchInfo.setPadding(0, dp(16), 0, 0);
@@ -1066,6 +1072,38 @@ public class MainActivity extends Activity {
                 loadApps();
             });
         }).start();
+    }
+
+    /** Informe del equipo (decodificadores, Widevine, RAM...) para investigar el video que se traba. */
+    private void runDiag() {
+        toast("Leyendo el equipo...");
+        new Thread(() -> {
+            String rep = Diag.run(this);
+            try {
+                java.io.File d = new java.io.File("/sdcard/Download");
+                d.mkdirs();
+                try (java.io.FileOutputStream o = new java.io.FileOutputStream(new java.io.File(d, "ex2lite_diagnostico.txt"))) {
+                    o.write(rep.getBytes("UTF-8"));
+                }
+            } catch (Throwable ignored) {}
+            ui.post(() -> showReport(rep));
+        }).start();
+    }
+
+    private void showReport(String rep) {
+        TextView t = new TextView(this);
+        t.setText(rep);
+        t.setTextSize(12);
+        t.setTypeface(Typeface.MONOSPACE);
+        t.setTextColor(WHITE);
+        t.setPadding(dp(18), dp(12), dp(18), dp(12));
+        ScrollView sv = new ScrollView(this);
+        sv.addView(t);
+        new android.app.AlertDialog.Builder(this, android.app.AlertDialog.THEME_DEVICE_DEFAULT_DARK)
+                .setTitle("Diagnóstico (también guardado en Descargas)")
+                .setView(sv)
+                .setPositiveButton("CERRAR", null)
+                .show();
     }
 
     private String versionName() {

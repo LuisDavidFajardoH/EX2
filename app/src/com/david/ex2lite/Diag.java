@@ -1,0 +1,126 @@
+package com.david.ex2lite;
+
+import android.app.ActivityManager;
+import android.content.Context;
+import android.content.pm.PackageManager;
+import android.media.MediaCodecInfo;
+import android.media.MediaCodecList;
+import android.media.MediaDrm;
+import android.os.Build;
+import android.util.DisplayMetrics;
+import android.view.WindowManager;
+
+import java.io.BufferedReader;
+import java.io.File;
+import java.io.FileReader;
+import java.util.Locale;
+import java.util.UUID;
+
+/** Informe del equipo para entender por qué el video protegido se traba. No necesita root. */
+public final class Diag {
+    private static final UUID WIDEVINE = new UUID(0xEDEF8BA979D64ACEL, 0xA3C827DCD51D21EDL);
+
+    private Diag() {}
+
+    public static String run(Context c) {
+        StringBuilder s = new StringBuilder();
+        s.append("== EQUIPO ==\n");
+        s.append("Modelo: ").append(Build.MANUFACTURER).append(' ').append(Build.MODEL).append('\n');
+        s.append("Android ").append(Build.VERSION.RELEASE).append(" (API ").append(Build.VERSION.SDK_INT).append(")\n");
+        s.append("Plataforma: ").append(prop("ro.board.platform")).append("  hw: ").append(Build.HARDWARE).append('\n');
+        s.append("CPU: ").append(cpuName()).append("  núcleos: ").append(Runtime.getRuntime().availableProcessors())
+                .append("  máx: ").append(maxFreq()).append('\n');
+        ActivityManager am = (ActivityManager) c.getSystemService(Context.ACTIVITY_SERVICE);
+        ActivityManager.MemoryInfo mi = new ActivityManager.MemoryInfo();
+        if (am != null) am.getMemoryInfo(mi);
+        s.append("RAM: ").append(mi.totalMem / 1048576).append(" MB total, ").append(mi.availMem / 1048576).append(" MB libres\n");
+        DisplayMetrics dm = new DisplayMetrics();
+        WindowManager wm = (WindowManager) c.getSystemService(Context.WINDOW_SERVICE);
+        if (wm != null) {
+            wm.getDefaultDisplay().getRealMetrics(dm);
+            s.append("Pantalla: ").append(dm.widthPixels).append('x').append(dm.heightPixels)
+                    .append("  ").append(Math.round(wm.getDefaultDisplay().getRefreshRate())).append(" Hz\n");
+        }
+
+        s.append("\n== DRM (Widevine) ==\n");
+        try {
+            MediaDrm d = new MediaDrm(WIDEVINE);
+            for (String k : new String[]{"vendor", "version", "securityLevel", "hdcpLevel", "maxHdcpLevel", "maxNumberOfSessions"}) {
+                String v;
+                try { v = d.getPropertyString(k); } catch (Throwable t) { v = "?"; }
+                s.append(k).append(": ").append(v).append('\n');
+            }
+            d.release();
+        } catch (Throwable t) {
+            s.append("Widevine NO disponible: ").append(t.getClass().getSimpleName()).append('\n');
+        }
+
+        s.append("\n== SERVICIOS ==\n");
+        s.append("Google Play Services: ").append(has(c, "com.google.android.gms")).append('\n');
+        s.append("Google Play Store: ").append(has(c, "com.android.vending")).append('\n');
+        s.append("WebView (Google): ").append(has(c, "com.google.android.webview")).append('\n');
+        s.append("WebView (Android): ").append(has(c, "com.android.webview")).append('\n');
+
+        s.append("\n== DECODIFICADORES DE VIDEO ==\n");
+        s.append("(HW = chip de video; SW = por software, usa el procesador)\n");
+        try {
+            MediaCodecInfo[] all = new MediaCodecList(MediaCodecList.ALL_CODECS).getCodecInfos();
+            for (MediaCodecInfo ci : all) {
+                if (ci.isEncoder()) continue;
+                for (String t : ci.getSupportedTypes()) {
+                    String lt = t.toLowerCase(Locale.ROOT);
+                    if (!(lt.contains("avc") || lt.contains("hevc") || lt.contains("vp9") || lt.contains("av01") || lt.contains("vp8"))) continue;
+                    String n = ci.getName(), ln = n.toLowerCase(Locale.ROOT);
+                    boolean sw = ln.startsWith("omx.google.") || ln.startsWith("c2.android.") || ln.startsWith("c2.google.") || ln.contains(".sw.");
+                    String max = "?", secure = "";
+                    try {
+                        MediaCodecInfo.CodecCapabilities cap = ci.getCapabilitiesForType(t);
+                        MediaCodecInfo.VideoCapabilities vc = cap.getVideoCapabilities();
+                        max = vc.getSupportedWidths().getUpper() + "x" + vc.getSupportedHeights().getUpper();
+                        if (cap.isFeatureSupported(MediaCodecInfo.CodecCapabilities.FEATURE_SecurePlayback)) secure = " [seguro]";
+                    } catch (Throwable ignored) {}
+                    s.append(sw ? "SW " : "HW ").append(t.replace("video/", "")).append("  ").append(n)
+                            .append("  hasta ").append(max).append(secure).append('\n');
+                }
+            }
+        } catch (Throwable t) {
+            s.append("No pude leer los decodificadores: ").append(t.getMessage()).append('\n');
+        }
+        return s.toString();
+    }
+
+    private static String has(Context c, String pkg) {
+        try { c.getPackageManager().getPackageInfo(pkg, 0); return "sí"; }
+        catch (PackageManager.NameNotFoundException e) { return "NO"; }
+    }
+
+    private static String prop(String k) {
+        try {
+            Object o = Class.forName("android.os.SystemProperties").getMethod("get", String.class).invoke(null, k);
+            return o == null || o.toString().isEmpty() ? "?" : o.toString();
+        } catch (Throwable t) { return "?"; }
+    }
+
+    private static String cpuName() {
+        try (BufferedReader r = new BufferedReader(new FileReader("/proc/cpuinfo"))) {
+            String l, name = null;
+            while ((l = r.readLine()) != null) {
+                String ll = l.toLowerCase(Locale.ROOT);
+                if (ll.startsWith("hardware") || ll.startsWith("model name")) { name = l.substring(l.indexOf(':') + 1).trim(); }
+            }
+            return name != null ? name : "?";
+        } catch (Throwable t) { return "?"; }
+    }
+
+    private static String maxFreq() {
+        long best = 0;
+        for (int i = 0; i < 16; i++) {
+            File f = new File("/sys/devices/system/cpu/cpu" + i + "/cpufreq/cpuinfo_max_freq");
+            if (!f.exists()) continue;
+            try (BufferedReader r = new BufferedReader(new FileReader(f))) {
+                best = Math.max(best, Long.parseLong(r.readLine().trim()));
+            } catch (Throwable ignored) {}
+        }
+        return best > 0 ? (best / 1000) + " MHz" : "?";
+    }
+}

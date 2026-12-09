@@ -1,7 +1,7 @@
 {
-  "versionCode": 20,
-  "versionName": "6.6",
+  "versionCode": 21,
+  "versionName": "6.7",
   "apkUrl": "https://raw.githubusercontent.com/LuisDavidFajardoH/ex2/main/update/ex2lite.apk",
-  "sha256": "894e4ed368464b5b7b41e44a209cb0cc967efe58ef8489567585adf33a6aec63",
-  "notes": "APPS: botón ACTUALIZAR LISTA (relee el catálogo del repo) y NAVEGADOR abre Firefox si no hay WebView"
+  "sha256": "2d4c17c36207c33be52bb593dee4716aa4fc2a4777baa64fccfa3cbdc3c10606",
+  "notes": "Botón DIAGNÓSTICO DE VIDEO: informe de decodificadores, Widevine y RAM"
 }
