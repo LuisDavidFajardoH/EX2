@@ -55,6 +55,15 @@ public final class Diag {
             s.append("Widevine NO disponible: ").append(t.getClass().getSimpleName()).append('\n');
         }
 
+        s.append("\n== DRM EN EL SISTEMA (solo lectura) ==\n");
+        s.append(root(c, "ls -d /vendor/lib64/mediadrm /vendor/lib/mediadrm /system/lib64/mediadrm /system/lib/mediadrm 2>&1; "
+                + "ls /vendor/lib64/mediadrm /vendor/lib/mediadrm /system/lib64/mediadrm /system/lib/mediadrm 2>/dev/null; "
+                + "ls /vendor/lib64 /system/lib64 /vendor/lib 2>/dev/null | grep -i -E 'wvdrm|widevine|libwv|drmhal|clearkey' | head -12"));
+        s.append("-- servicios DRM:\n");
+        s.append(root(c, "ls /vendor/bin/hw /system/bin/hw 2>/dev/null | grep -i drm; getprop | grep -i -E 'drm|widevine' | head -8; "
+                + "ls /vendor/etc/init /system/etc/init 2>/dev/null | grep -i -E 'drm|widevine'"));
+        s.append("-- carpeta de claves Widevine: ").append(root(c, "ls -d /data/vendor/mediadrm /data/mediadrm 2>&1 | head -3"));
+
         s.append("\n== SERVICIOS ==\n");
         s.append("Google Play Services: ").append(has(c, "com.google.android.gms")).append('\n');
         s.append("Google Play Store: ").append(has(c, "com.android.vending")).append('\n');
@@ -87,6 +96,13 @@ public final class Diag {
             s.append("No pude leer los decodificadores: ").append(t.getMessage()).append('\n');
         }
         return s.toString();
+    }
+
+    private static String root(Context c, String cmd) {
+        try {
+            String o = RootShell.run(8000, cmd);
+            return (o == null || o.trim().isEmpty()) ? "(nada)\n" : o.trim() + "\n";
+        } catch (Throwable t) { return "(sin root: " + t.getMessage() + ")\n"; }
     }
 
     private static String has(Context c, String pkg) {
