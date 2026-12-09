@@ -92,6 +92,7 @@ public class MainActivity extends Activity {
     private FrameLayout root;
     private View home, soundPage, netPage, updPage, appsPage, current;
     private LinearLayout appsList;
+    private TextView appsInfo;
     private View tileApps;
     private boolean appsBusy;
 
@@ -866,10 +867,18 @@ public class MainActivity extends Activity {
         TextView h = tv("APPS DISPONIBLES", 12, DIM, fSB);
         h.setLetterSpacing(0.3f);
         hrow.addView(h, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
+        Button refresh = ghost("ACTUALIZAR LISTA");
+        refresh.setOnClickListener(v -> { toast("Leyendo el repositorio..."); loadApps(); });
+        hrow.addView(refresh, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(42)));
         Button web = ghost("NAVEGADOR");
-        web.setOnClickListener(v -> startActivity(new android.content.Intent(this, BrowserActivity.class)));
-        hrow.addView(web, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(42)));
+        web.setOnClickListener(v -> openBrowser());
+        LinearLayout.LayoutParams wl = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(42));
+        wl.leftMargin = dp(8);
+        hrow.addView(web, wl);
         c.addView(hrow);
+        appsInfo = tv("", 11, DIM, null);
+        appsInfo.setPadding(0, dp(6), 0, 0);
+        c.addView(appsInfo);
         ScrollView sv = new ScrollView(this);
         sv.setVerticalScrollBarEnabled(false);
         appsList = new LinearLayout(this);
@@ -880,8 +889,18 @@ public class MainActivity extends Activity {
         return c;
     }
 
+    /** Abre el navegador propio si el equipo tiene WebView; si no, Firefox si ya está instalado. */
+    private void openBrowser() {
+        boolean webView = true;
+        try { new android.webkit.WebView(this).destroy(); } catch (Throwable t) { webView = false; }
+        if (webView) { startActivity(new android.content.Intent(this, BrowserActivity.class)); return; }
+        if (AppInstaller.installedCode(this, "org.mozilla.firefox") >= 0) AppInstaller.open(this, "org.mozilla.firefox");
+        else toast("Este equipo no tiene WebView. Instala Firefox desde la lista de apps.");
+    }
+
     private void loadApps() {
         if (appsBusy) return;
+        if (appsInfo != null) appsInfo.setText("Leyendo el repositorio...");
         appsList.removeAllViews();
         appsList.addView(hint("Buscando apps en el repositorio..."));
         new Thread(() -> {
@@ -896,6 +915,9 @@ public class MainActivity extends Activity {
 
     private void renderApps(java.util.List<AppInstaller.Entry> cat, String err) {
         appsList.removeAllViews();
+        String hora = new SimpleDateFormat("HH:mm:ss", Locale.US).format(new Date());
+        if (appsInfo != null) appsInfo.setText(cat == null ? "No se pudo leer a las " + hora
+                : "Lista del repositorio a las " + hora + "  ·  " + cat.size() + " apps");
         if (cat == null) {
             appsList.addView(hint("No pude leer el catálogo (¿hay internet?). " + (err != null ? err : "")));
         } else {

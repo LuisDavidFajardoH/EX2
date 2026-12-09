@@ -1,7 +1,7 @@
 {
-  "versionCode": 19,
-  "versionName": "6.5",
+  "versionCode": 20,
+  "versionName": "6.6",
   "apkUrl": "https://raw.githubusercontent.com/LuisDavidFajardoH/ex2/main/update/ex2lite.apk",
-  "sha256": "10cd1b170b37d44eb7e8057d49cfde98dea08e4042e4f58f14d68981e2014be4",
-  "notes": "APPS: navegador integrado (descarga e instala APK) y soporte de paquetes .apkm/.xapk/.apks"
+  "sha256": "894e4ed368464b5b7b41e44a209cb0cc967efe58ef8489567585adf33a6aec63",
+  "notes": "APPS: botón ACTUALIZAR LISTA (relee el catálogo del repo) y NAVEGADOR abre Firefox si no hay WebView"
 }
