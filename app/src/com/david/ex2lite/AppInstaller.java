@@ -70,12 +70,22 @@ public final class AppInstaller {
         return out;
     }
 
+    public static boolean isPackage(String name) {
+        String n = name.toLowerCase(Locale.ROOT);
+        return n.endsWith(".apk") || n.endsWith(".apkm") || n.endsWith(".xapk") || n.endsWith(".apks");
+    }
+
+    private static boolean isBundle(String name) {
+        String n = name.toLowerCase(Locale.ROOT);
+        return n.endsWith(".apkm") || n.endsWith(".xapk") || n.endsWith(".apks");
+    }
+
     private static void scan(File d, int depth, List<File> out) {
         File[] fs = d.listFiles();
         if (fs == null || out.size() >= 40) return;
         java.util.Arrays.sort(fs);
         for (File f : fs) {
-            if (f.isFile() && f.getName().toLowerCase(Locale.ROOT).endsWith(".apk")) out.add(f);
+            if (f.isFile() && isPackage(f.getName())) out.add(f);
             else if (f.isDirectory() && depth < 2 && !f.getName().startsWith(".")) scan(f, depth + 1, out);
         }
     }
@@ -100,6 +110,7 @@ public final class AppInstaller {
         File tmp = null;
         try {
             if (!RootShell.available()) return "No se pudo abrir el acceso root local para instalar.";
+            if (isBundle(src.getName())) return installBundle(c, src);
             String out = RootShell.run(240000, "pm install -r -d \"" + src.getAbsolutePath() + "\"");
             if (out != null && out.toLowerCase(Locale.ROOT).contains("success")) return null;
             // Si root no pudo leerlo directo del USB, lo copio a la caché y reintento.
@@ -119,6 +130,50 @@ public final class AppInstaller {
         } finally {
             if (tmp != null) tmp.delete();
         }
+    }
+
+    /** Paquete dividido (.apkm/.xapk/.apks): lo desempaca y lo instala con pm install-multiple. */
+    private static String installBundle(Context c, File zip) throws Exception {
+        File dir = new File(c.getCacheDir(), "bundle");
+        deleteTree(dir);
+        dir.mkdirs();
+        try {
+            StringBuilder files = new StringBuilder();
+            int count = 0;
+            try (java.util.zip.ZipInputStream zin = new java.util.zip.ZipInputStream(new java.io.FileInputStream(zip))) {
+                java.util.zip.ZipEntry e;
+                while ((e = zin.getNextEntry()) != null) {
+                    String base = new File(e.getName()).getName();
+                    String lb = base.toLowerCase(Locale.ROOT);
+                    if (e.isDirectory() || !lb.endsWith(".apk")) continue;
+                    // En arm64: se omiten los recortes para otros procesadores.
+                    if (lb.contains("x86") || lb.contains("mips") || lb.contains("armeabi")) continue;
+                    File out = new File(dir, base);
+                    try (OutputStream o = new FileOutputStream(out)) {
+                        byte[] buf = new byte[65536];
+                        int n;
+                        while ((n = zin.read(buf)) > 0) o.write(buf, 0, n);
+                    }
+                    out.setReadable(true, false);
+                    files.append(" \"").append(out.getAbsolutePath()).append("\"");
+                    count++;
+                }
+            }
+            if (count == 0) return "El paquete no trae archivos .apk.";
+            dir.setReadable(true, false);
+            dir.setExecutable(true, false);
+            String r = RootShell.run(300000, "pm install-multiple -r -d" + files);
+            if (r != null && r.toLowerCase(Locale.ROOT).contains("success")) return null;
+            return "La instalación falló: " + r;
+        } finally {
+            deleteTree(dir);
+        }
+    }
+
+    private static void deleteTree(File f) {
+        File[] k = f.listFiles();
+        if (k != null) for (File x : k) deleteTree(x);
+        f.delete();
     }
 
     /** versionCode instalado, o -1 si no está instalada. */
