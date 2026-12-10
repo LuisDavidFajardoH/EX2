@@ -21,6 +21,7 @@ public final class Rules {
     public static final String REGEN_ON = "rule_regen_on", REGEN = "rule_regen";
     public static final String AEB_ON = "rule_aeb_on";
     public static final String LAST = "rule_last";
+    public static final String WIN_ON = "rule_win_on", WIN_LVL = "rule_win_lvl";
     static final long MIN_GAP_MS = 10 * 60 * 1000;
     static final long DELAY_MS = 12_000;
 
