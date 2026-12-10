@@ -2,7 +2,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.david.ex2lite"
     android:sharedUserId="android.uid.system"
-    android:versionCode="36" android:versionName="8.2">
+    android:versionCode="37" android:versionName="8.3">
 
     <uses-sdk android:minSdkVersion="28" android:targetSdkVersion="28" />
 
@@ -59,11 +59,6 @@
             android:configChanges="orientation|screenSize|keyboardHidden|keyboard|navigation" />
 
         <activity android:name=".RulesActivity" android:exported="false"
-            android:theme="@android:style/Theme.NoTitleBar.Fullscreen"
-            android:screenOrientation="landscape"
-            android:configChanges="orientation|screenSize|keyboardHidden|keyboard|navigation" />
-
-        <activity android:name=".CarLiveActivity" android:exported="false"
             android:theme="@android:style/Theme.NoTitleBar.Fullscreen"
             android:screenOrientation="landscape"
             android:configChanges="orientation|screenSize|keyboardHidden|keyboard|navigation" />
