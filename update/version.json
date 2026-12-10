@@ -1,7 +1,7 @@
 {
-  "versionCode": 26,
-  "versionName": "7.2",
+  "versionCode": 27,
+  "versionName": "7.3",
   "apkUrl": "https://raw.githubusercontent.com/LuisDavidFajardoH/ex2/main/update/ex2lite.apk",
-  "sha256": "e500073d9b3c8e609327e86ca72c932c1b1a294b71d5a234fc41bb1aefa19409",
-  "notes": "Diagnóstico: busca ajustes y archivos del AVAS (sonido de advertencia), solo lectura"
+  "sha256": "2d389ccbbca706de0d148c9b09eb2950f2b900f977d40739a90e4712e96ef6c3",
+  "notes": "Diagnóstico: lista servicios y datos del carro (puertas, ventanas, batería), solo lectura"
 }

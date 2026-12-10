@@ -66,6 +66,19 @@ public final class Diag {
         s.append("-- archivos de sonido:\n");
         s.append(root(c, "find /system/media /system/etc /vendor/etc /vendor/firmware /oem /product /odm -maxdepth 4 -iname '*avas*' 2>/dev/null | head -15"));
 
+        s.append("\n== PUERTAS, VENTANAS Y DATOS DEL CARRO (solo lectura) ==\n");
+        s.append("-- servicios del carro:\n");
+        s.append(root(c, "service list 2>/dev/null | grep -i -E 'car|vehicle|window|door|body|ecarx' | head -20"));
+        s.append("-- ajustes relacionados:\n");
+        s.append(root(c, "(settings list system; settings list secure; settings list global) 2>/dev/null | grep -i -E 'window|door|lock|mirror|trunk|auto.?close' | head -25"));
+        s.append("-- apps del carro:\n");
+        s.append(root(c, "pm list packages 2>/dev/null | grep -i -E 'window|door|vehicle|carservice|ecarx|xecar|body' | head -20"));
+        s.append("-- puertas/ventanas segun el servicio del carro:\n");
+        s.append(root(c, "timeout 5 dumpsys car_service 2>/dev/null | grep -i -E 'window|door' | head -20"));
+        s.append("-- propiedades del vehiculo (HAL):\n");
+        s.append(root(c, "timeout 5 dumpsys android.hardware.automotive.vehicle@2.0::IVehicle/default 2>/dev/null | grep -i -E 'window|door|speed|battery|soc' | head -20; "
+                + "ls /vendor/bin/hw 2>/dev/null | grep -i -E 'vehicle|car|ecarx' | head -10"));
+
         s.append("\n== DRM (Widevine) ==\n");
         try {
             MediaDrm d = new MediaDrm(WIDEVINE);
