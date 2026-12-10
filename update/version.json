@@ -1,7 +1,7 @@
 {
-  "versionCode": 22,
-  "versionName": "6.8",
+  "versionCode": 23,
+  "versionName": "6.9",
   "apkUrl": "https://raw.githubusercontent.com/LuisDavidFajardoH/ex2/main/update/ex2lite.apk",
-  "sha256": "3bd8ddc153db77b443c90e2e741807ef3d7320749843dccf823e18ce7cce2f37",
-  "notes": "Diagnóstico: revisa si el sistema trae piezas de Widevine (solo lectura)"
+  "sha256": "831fd601dfea7461bd1710219f93a5926957c709e94d4b643135765737e74fe6",
+  "notes": "Nueva página VIDEOS (reproduce videos del repo en streaming) y versión del sistema en el diagnóstico"
 }

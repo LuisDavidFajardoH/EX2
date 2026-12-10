@@ -881,6 +881,11 @@ public class MainActivity extends Activity {
         LinearLayout.LayoutParams wl = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(42));
         wl.leftMargin = dp(8);
         hrow.addView(web, wl);
+        Button vids = ghost("VIDEOS");
+        vids.setOnClickListener(v -> startActivity(new android.content.Intent(this, VideosActivity.class)));
+        LinearLayout.LayoutParams vl = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(42));
+        vl.leftMargin = dp(8);
+        hrow.addView(vids, vl);
         c.addView(hrow);
         appsInfo = tv("", 11, DIM, null);
         appsInfo.setPadding(0, dp(6), 0, 0);
