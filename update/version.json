@@ -1,7 +1,7 @@
 {
-  "versionCode": 24,
-  "versionName": "7.0",
+  "versionCode": 25,
+  "versionName": "7.1",
   "apkUrl": "https://raw.githubusercontent.com/LuisDavidFajardoH/ex2/main/update/ex2lite.apk",
-  "sha256": "5f802e43c9ed7bf1b00381ca2c764f59707fbba5e9f445be01e43a827ef951f2",
-  "notes": "VIDEOS: reproduce videos desde una memoria USB además del repositorio"
+  "sha256": "a92302bf3a5557ecdb2141d94f4a6a511ea41c201a6f8e9baed1a11551825384",
+  "notes": "VIDEOS: botón DIAGNÓSTICO (formatos de video/audio, tipo de disco, velocidad de la USB)"
 }
