@@ -82,6 +82,22 @@ public final class CarLink {
         try { return (Integer) audio.getClass().getMethod("getAVASMode").invoke(audio); } catch (Throwable t) { return null; }
     }
 
+    // ---- lectura y escritura genéricas (para el monitor en vivo)
+    public Integer getInt(int id, int area) {
+        if (cpm == null) return null;
+        try { return cpm.getIntProperty(id, area); } catch (Throwable t) { return null; }
+    }
+
+    public Float getFloat(int id, int area) {
+        if (cpm == null) return null;
+        try { return cpm.getFloatProperty(id, area); } catch (Throwable t) { return null; }
+    }
+
+    public boolean setInt(int id, int area, int value) {
+        if (cpm == null) return false;
+        try { cpm.setIntProperty(id, area, value); return true; } catch (Throwable t) { Log.w(T, "setInt", t); return false; }
+    }
+
     /** 1 encendido, 0 apagado, -1 no se pudo leer. */
     public int aebState() {
         if (cpm == null) return -1;

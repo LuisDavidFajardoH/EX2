@@ -44,7 +44,8 @@ final class Pages {
             <h2>INFORMES DE LA PANTALLA</h2>
             <div class="row"><a href="/f/ex2lite_diagnostico.txt" style="color:#19e6ff">Diagnostico completo</a><br>
             <a href="/f/ex2lite_propiedades.txt" style="color:#19e6ff">Propiedades del carro</a><br>
-            <a href="/f/ex2lite_video_usb.txt" style="color:#19e6ff">Diagnostico de video y USB</a></div>
+            <a href="/f/ex2lite_video_usb.txt" style="color:#19e6ff">Diagnostico de video y USB</a><br>
+            <a href="/f/ex2lite_carro.txt" style="color:#19e6ff">Carro en vivo (ultima foto guardada)</a></div>
             <h2>ENVIAR UN ENLACE</h2>
             <input id="u" type="url" placeholder="https://...">
             <button onclick="enlace()">ENVIAR ENLACE</button>

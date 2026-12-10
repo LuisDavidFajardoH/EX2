@@ -861,6 +861,12 @@ public class MainActivity extends Activity {
         rl.topMargin = dp(12);
         c.addView(rules, rl);
 
+        Button live = ghost("CARRO EN VIVO");
+        live.setOnClickListener(x -> startActivity(new android.content.Intent(this, CarLiveActivity.class)));
+        LinearLayout.LayoutParams ll2 = new LinearLayout.LayoutParams(dp(380), dp(48));
+        ll2.topMargin = dp(12);
+        c.addView(live, ll2);
+
         launchInfo = tv("", 11, DIM, null);
         launchInfo.setGravity(Gravity.CENTER);
         launchInfo.setPadding(0, dp(16), 0, 0);
