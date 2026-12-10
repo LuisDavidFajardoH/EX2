@@ -19,15 +19,18 @@ import android.util.Log;
  */
 public class KeeperService extends Service {
     static final String T = "EX2Lite";
-    static final long WINDOW_MS = 45_000;
+    static final long WINDOW_MS = 60_000;
     static final long TICK_MS = 3_000;
 
     private HandlerThread thread;
     private Handler h;
     private volatile long windowEnd = 0;
 
-    public static void start(Context c) {
-        try { c.startForegroundService(new Intent(c, KeeperService.class)); }
+    public static void start(Context c) { start(c, false); }
+
+    /** rules = true solo en el arranque normal del carro (no al actualizar la app ni en el arranque bloqueado). */
+    public static void start(Context c, boolean rules) {
+        try { c.startForegroundService(new Intent(c, KeeperService.class).putExtra("rules", rules)); }
         catch (Throwable t) { Log.w(T, "start", t); }
     }
 
@@ -43,6 +46,9 @@ public class KeeperService extends Service {
 
     @Override public int onStartCommand(Intent i, int flags, int id) {
         if (h != null) h.post(this::openWindow);
+        if (h != null && i != null && i.getBooleanExtra("rules", false) && Rules.due(this)) {
+            h.postDelayed(() -> { Log.i(T, "reglas: " + Rules.apply(this)); }, Rules.DELAY_MS);
+        }
         return START_NOT_STICKY;
     }
 

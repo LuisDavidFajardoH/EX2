@@ -10,7 +10,9 @@ import android.util.Log;
 public class BootReceiver extends BroadcastReceiver {
     @Override public void onReceive(Context c, Intent i) {
         Log.i("EX2Lite", "evento: " + i.getAction());
-        KeeperService.start(c);
+        String act = i.getAction();
+        boolean rules = Intent.ACTION_BOOT_COMPLETED.equals(act) || "android.intent.action.ACTION_BOOT_HU".equals(act);
+        KeeperService.start(c, rules);
         if (Intent.ACTION_MY_PACKAGE_REPLACED.equals(i.getAction())) {
             SharedPreferences p = Prefs.get(c);
             boolean reopen = p.getBoolean(Prefs.REOPEN, false);

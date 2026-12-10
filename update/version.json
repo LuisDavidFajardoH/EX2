@@ -1,7 +1,7 @@
 {
-  "versionCode": 29,
-  "versionName": "7.5",
+  "versionCode": 30,
+  "versionName": "7.6",
   "apkUrl": "https://raw.githubusercontent.com/LuisDavidFajardoH/ex2/main/update/ex2lite.apk",
-  "sha256": "66219e5b0661c4fa5d8ad00d900a27c0937602513510a8e89d02d554623ae69a",
-  "notes": "DESDE iPHONE: también recibe APK (se guardan y se instalan solo al tocar INSTALAR en la pantalla)"
+  "sha256": "bef96393a64d194d644d39daaa8a73749c32b2a8bc772c19c137f4eee3882c3e",
+  "notes": "REGLAS DE ARRANQUE: volumen, Wi-Fi y abrir una app al encender el carro"
 }
