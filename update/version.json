@@ -1,7 +1,7 @@
 {
-  "versionCode": 39,
-  "versionName": "8.5",
+  "versionCode": 40,
+  "versionName": "8.6",
   "apkUrl": "https://raw.githubusercontent.com/LuisDavidFajardoH/ex2/main/update/ex2lite.apk",
-  "sha256": "67fef00f1e71508bbfeaf746b3e4b020a8e2a19995e353e91d3f413f67437fc3",
-  "notes": "Modo de manejo, regeneración y AEB se aplican cada vez que enciendes el carro"
+  "sha256": "28caec2468d857a3fd06f8c3e4b880ae2b1343ecfa742c7c7069fd9c8cd65259",
+  "notes": "Subida desde iPhone: el selector ya deja elegir APK"
 }
