@@ -25,7 +25,7 @@ public class WindowService extends Service {
     static final int[] WIN = {0x10, 0x40, 0x100, 0x400};
     static final int[] PCTS = {5, 8, 12, 15};
     static final int OPEN = 1, CLOSED = 2;
-    static final long TICK = 600, CLOSE_STABLE_MS = 1000, RETRY_MS = 8000;
+    static final long TICK = 250, CLOSE_STABLE_MS = 300, RETRY_MS = 8000;
 
     private HandlerThread thread;
     private Handler h;

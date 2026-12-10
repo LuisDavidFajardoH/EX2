@@ -1,7 +1,7 @@
 {
-  "versionCode": 35,
-  "versionName": "8.1",
+  "versionCode": 36,
+  "versionName": "8.2",
   "apkUrl": "https://raw.githubusercontent.com/LuisDavidFajardoH/ex2/main/update/ex2lite.apk",
-  "sha256": "ab91e507714d4d9e5e4f52160530f169533a80b7c19b237db70a37c915cd6490",
-  "notes": "Regla: la ventana baja un poco al abrir la puerta y vuelve al cerrarla (solo en P)"
+  "sha256": "1c37f80e7fa9165a30a8e774fdfb9a4015edcdee0234ee5b6bac67995b24fd5e",
+  "notes": "Ventana sube más rápido; AVAS: prueba de tipo de sonido 1-3"
 }
