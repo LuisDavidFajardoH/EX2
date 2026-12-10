@@ -82,6 +82,16 @@ public final class CarLiveActivity extends Activity {
         avas.addView(btn("VOLVER AL ORIGINAL", v -> avasOriginal()), ol);
         page.addView(avas);
 
+        LinearLayout win = new LinearLayout(this);
+        win.setGravity(Gravity.CENTER_VERTICAL);
+        win.setPadding(0, 0, 0, dp(10));
+        win.addView(label("Prueba de ventana delantera izquierda (manos lejos del vidrio):", 14, 0xFFB8BDC6, false), new LinearLayout.LayoutParams(0, -2, 1));
+        win.addView(btn("BAJAR AL 8 %", v -> windowTest(8)), new LinearLayout.LayoutParams(-2, dp(44)));
+        LinearLayout.LayoutParams wl = new LinearLayout.LayoutParams(-2, dp(44));
+        wl.leftMargin = dp(10);
+        win.addView(btn("SUBIR A 0", v -> windowTest(0)), wl);
+        page.addView(win);
+
         ScrollView sv = new ScrollView(this);
         sv.setVerticalScrollBarEnabled(false);
         out = label("", 15, Color.WHITE, false);
@@ -173,6 +183,24 @@ public final class CarLiveActivity extends Activity {
             Integer now = car.getInt(AVAS_VOLUME, 0);
             toast(ok && now != null && now == target ? "AVAS: " + cur + " → " + now + "  (original " + orig + ")"
                     : "El carro no aceptó el cambio (sigue en " + (now == null ? "?" : now) + ")");
+        });
+    }
+
+    /** Prueba de escritura de la posición de la ventana (0 = arriba, 100 = abajo del todo). Solo baja hasta 20 %. */
+    private void windowTest(int target) {
+        if (target < 0 || target > 20) return;
+        bg.post(() -> {
+            if (!connected) { toast("Sin conexión con el carro"); return; }
+            Integer before = car.getInt(WINDOW_POS, 0x10);
+            boolean ok = car.setInt(WINDOW_POS, 0x10, target);
+            Integer after = before;
+            for (int i = 0; i < 8; i++) {
+                try { Thread.sleep(500); } catch (InterruptedException ignored) {}
+                after = car.getInt(WINDOW_POS, 0x10);
+                if (after != null && after == target) break;
+            }
+            toast("Ventana: antes " + (before == null ? "?" : before) + ", orden " + (ok ? "enviada" : "rechazada")
+                    + ", ahora " + (after == null ? "?" : after) + " (pedí " + target + ")");
         });
     }
 
