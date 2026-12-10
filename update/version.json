@@ -1,7 +1,7 @@
 {
-  "versionCode": 34,
-  "versionName": "8.0",
+  "versionCode": 35,
+  "versionName": "8.1",
   "apkUrl": "https://raw.githubusercontent.com/LuisDavidFajardoH/ex2/main/update/ex2lite.apk",
-  "sha256": "afc70a5fb1077a9cbc804a0af3e8220759f48eb6e91e697dfbe11f5841605c1d",
-  "notes": "CARRO EN VIVO: prueba de ventana (bajar al 8 % / subir)"
+  "sha256": "ab91e507714d4d9e5e4f52160530f169533a80b7c19b237db70a37c915cd6490",
+  "notes": "Regla: la ventana baja un poco al abrir la puerta y vuelve al cerrarla (solo en P)"
 }

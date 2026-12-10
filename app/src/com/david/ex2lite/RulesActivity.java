@@ -67,6 +67,16 @@ public final class RulesActivity extends Activity {
 
     private void render() {
         body.removeAllViews();
+        WindowService.sync(this);
+
+        // ---- ventanas al abrir puerta
+        LinearLayout wn = card();
+        wn.addView(titleRow("Ventana baja al abrir la puerta", Rules.WIN_ON));
+        wn.addView(choices(Rules.WIN_LVL, new String[]{"5 %", "8 %", "12 %", "15 %"}));
+        TextView wnote = label("Con el carro en P, al abrir una puerta su ventana baja ese poco y al cerrarla del todo vuelve a donde estaba. Solo si estaba arriba del todo; si la mueves tú, no la toca.", 11, 0xFF8A909A, false);
+        wnote.setPadding(0, dp(8), 0, 0);
+        wn.addView(wnote);
+        body.addView(wn);
 
         // ---- modo de manejo
         LinearLayout dm = card();
