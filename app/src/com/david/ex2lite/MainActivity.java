@@ -98,9 +98,9 @@ public class MainActivity extends Activity {
 
     // inicio
     private TextView clock, dateTxt, wifiChip, ipChip, updBanner;
-    private View tileNet, tileUpd, tileCar;
-    private View carPage;
-    private CarPanel carPanel;
+    private View tileNet, tileUpd, tileRules;
+    private View rulesPage;
+    private RulesPanel rulesPanel;
     private TextView homeSound;
 
     // sonido
@@ -162,10 +162,9 @@ public class MainActivity extends Activity {
         netPage = page("RED WI-FI", netContent());
         updPage = page("ACTUALIZAR", updContent());
         appsPage = page("APPS", appsContent());
-        carPanel = new CarPanel(this, ACCENT, WHITE, DIM, DANGER, fXB, fSB, textScale, r -> glass(r),
-                () -> startActivity(new android.content.Intent(this, RulesActivity.class)));
-        carPage = page("CARRO", carPanel.view());
-        for (View v : new View[]{home, soundPage, netPage, updPage, appsPage, carPage}) {
+        rulesPanel = new RulesPanel(this, ACCENT, ON_ACCENT, WHITE, DIM, fXB, fSB, textScale, r -> glass(r));
+        rulesPage = page("REGLAS", rulesPanel.view());
+        for (View v : new View[]{home, soundPage, netPage, updPage, appsPage, rulesPage}) {
             root.addView(v, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
             v.setVisibility(View.GONE);
         }
@@ -217,7 +216,6 @@ public class MainActivity extends Activity {
 
     @Override protected void onResume() {
         super.onResume();
-        if (carPanel != null && current == carPage) carPanel.start();
         registerScan();
         refreshLock();
         refreshNet();
@@ -226,7 +224,6 @@ public class MainActivity extends Activity {
     }
 
     @Override protected void onPause() {
-        if (carPanel != null) carPanel.stop();
         LockSound.stopPreview();
         ui.removeCallbacks(periodic);
         unregisterScan();
@@ -239,11 +236,11 @@ public class MainActivity extends Activity {
     }
 
     private void show(View v) {
-        for (View x : new View[]{home, soundPage, netPage, updPage, appsPage, carPage}) {
+        for (View x : new View[]{home, soundPage, netPage, updPage, appsPage, rulesPage}) {
             x.setVisibility(x == v ? View.VISIBLE : View.GONE);
         }
         current = v;
-        if (carPanel != null) { if (v == carPage) carPanel.start(); else carPanel.stop(); }
+        if (v == rulesPage) rulesPanel.render();
         if (v == soundPage) refreshLock();
         if (v == netPage) showNet();
         if (v == appsPage) loadApps();
@@ -251,6 +248,8 @@ public class MainActivity extends Activity {
     }
 
     private void refreshAll() {
+        int n = RulesPanel.activeCount(Prefs.get(this));
+        setSub(tileRules, n == 0 ? "Ninguna activa" : n == 1 ? "1 regla activa" : n + " reglas activas");
         refreshLock();
         refreshNet();
         updateClock();
@@ -337,13 +336,13 @@ public class MainActivity extends Activity {
         stack.setOrientation(LinearLayout.VERTICAL);
         tileNet = wideTile("RED", R.drawable.ic_wifi, () -> show(netPage));
         tileApps = wideTile("APPS", R.drawable.ic_music, () -> show(appsPage));
-        tileCar = wideTile("CARRO", R.drawable.ic_car, () -> show(carPage));
+        tileRules = wideTile("REGLAS", R.drawable.ic_rules, () -> show(rulesPage));
         tileUpd = wideTile("ACTUALIZAR", R.drawable.ic_refresh, () -> show(updPage));
         stack.addView(tileNet, stackLp(0));
         stack.addView(tileApps, stackLp(12));
-        stack.addView(tileCar, stackLp(12));
+        stack.addView(tileRules, stackLp(12));
         stack.addView(tileUpd, stackLp(12));
-        setSub(tileCar, "Puertas, ventanas y estado");
+        
         LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f);
         slp.leftMargin = dp(16);
         right.addView(stack, slp);
@@ -865,12 +864,6 @@ public class MainActivity extends Activity {
         LinearLayout.LayoutParams dl = new LinearLayout.LayoutParams(dp(380), dp(48));
         dl.topMargin = dp(12);
         c.addView(diag, dl);
-
-        Button rules = ghost("REGLAS DE ARRANQUE");
-        rules.setOnClickListener(x -> startActivity(new android.content.Intent(this, RulesActivity.class)));
-        LinearLayout.LayoutParams rl = new LinearLayout.LayoutParams(dp(380), dp(48));
-        rl.topMargin = dp(12);
-        c.addView(rules, rl);
 
         launchInfo = tv("", 11, DIM, null);
         launchInfo.setGravity(Gravity.CENTER);

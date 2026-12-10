@@ -1,7 +1,7 @@
 {
-  "versionCode": 37,
-  "versionName": "8.3",
+  "versionCode": 38,
+  "versionName": "8.4",
   "apkUrl": "https://raw.githubusercontent.com/LuisDavidFajardoH/ex2/main/update/ex2lite.apk",
-  "sha256": "ffd03b238b75c3495f9af5fd8c3bd5dba9180ab353883bdee308962f8ace197e",
-  "notes": "Nueva página CARRO en la landing: puertas, ventanas, marcha y batería en vivo"
+  "sha256": "b45951381894dac3c3dd950aba775dfd9b95da11428b934d3beebf897e7e308b",
+  "notes": "Reglas de arranque como página REGLAS dentro de la landing; se quita la página CARRO"
 }
