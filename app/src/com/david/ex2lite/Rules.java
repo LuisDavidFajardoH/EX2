@@ -17,6 +17,9 @@ public final class Rules {
     public static final String VOL_ON = "rule_vol_on", VOL = "rule_vol";
     public static final String WIFI_ON = "rule_wifi_on", WIFI_SSID = "rule_wifi_ssid";
     public static final String APP_ON = "rule_app_on", APP_PKG = "rule_app_pkg";
+    public static final String DRIVE_ON = "rule_drive_on", DRIVE = "rule_drive";
+    public static final String REGEN_ON = "rule_regen_on", REGEN = "rule_regen";
+    public static final String AEB_ON = "rule_aeb_on";
     public static final String LAST = "rule_last";
     static final long MIN_GAP_MS = 10 * 60 * 1000;
     static final long DELAY_MS = 12_000;
@@ -25,6 +28,7 @@ public final class Rules {
 
     public static boolean anyOn(SharedPreferences p) {
         return p.getBoolean(VOL_ON, false) || p.getBoolean(WIFI_ON, false)
+                || p.getBoolean(DRIVE_ON, false) || p.getBoolean(REGEN_ON, false) || p.getBoolean(AEB_ON, false)
                 || (p.getBoolean(APP_ON, false) && !p.getString(APP_PKG, "").isEmpty());
     }
 
@@ -65,6 +69,29 @@ public final class Rules {
                 }
             }
         } catch (Throwable t) { Log.w(T, "regla wifi", t); out.append("Wi-Fi: falló. "); }
+        try {
+            boolean wantDrive = p.getBoolean(DRIVE_ON, false), wantRegen = p.getBoolean(REGEN_ON, false), wantAeb = p.getBoolean(AEB_ON, false);
+            if (wantDrive || wantRegen || wantAeb) {
+                CarLink car = new CarLink();
+                if (!car.connect(c)) {
+                    out.append("Carro: no pude conectar. ");
+                } else {
+                    if (wantAeb) {
+                        int st = car.aebState();
+                        if (st == 1) out.append("Frenado automático ya estaba encendido. ");
+                        else out.append(car.setAebOn() ? "Frenado automático encendido. " : "Frenado automático: no pude cambiarlo. ");
+                    }
+                    if (wantDrive || wantRegen) {
+                        if (!car.inParkOrUnknown()) {
+                            out.append("Modo/regeneración: no se cambian si el carro no está en P. ");
+                        } else {
+                            if (wantDrive) out.append(car.setDrive(p.getInt(DRIVE, 2)) ? "Modo de manejo puesto. " : "Modo de manejo: falló. ");
+                            if (wantRegen) out.append(car.setRegen(p.getInt(REGEN, 2)) ? "Regeneración puesta. " : "Regeneración: falló. ");
+                        }
+                    }
+                }
+            }
+        } catch (Throwable t) { Log.w(T, "regla carro", t); out.append("Carro: falló. "); }
         try {
             String pkg = p.getString(APP_PKG, "");
             if (p.getBoolean(APP_ON, false) && !pkg.isEmpty() && !pkg.equals(c.getPackageName())) {
