@@ -855,6 +855,12 @@ public class MainActivity extends Activity {
         dl.topMargin = dp(12);
         c.addView(diag, dl);
 
+        Button rules = ghost("REGLAS DE ARRANQUE");
+        rules.setOnClickListener(x -> startActivity(new android.content.Intent(this, RulesActivity.class)));
+        LinearLayout.LayoutParams rl = new LinearLayout.LayoutParams(dp(380), dp(48));
+        rl.topMargin = dp(12);
+        c.addView(rules, rl);
+
         launchInfo = tv("", 11, DIM, null);
         launchInfo.setGravity(Gravity.CENTER);
         launchInfo.setPadding(0, dp(16), 0, 0);
