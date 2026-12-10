@@ -37,8 +37,8 @@ final class Pages {
             """;
 
     static final String MAIN = HEAD + """
-            <h2>ENVIAR ARCHIVOS (VIDEO, AUDIO, SUBTITULOS)</h2>
-            <input id="f" type="file" multiple accept="video/*,audio/*,.mkv,.srt,.mp4,.mov,.webm">
+            <h2>ENVIAR ARCHIVOS (VIDEO, AUDIO, SUBTITULOS, APK)</h2>
+            <input id="f" type="file" multiple accept="video/*,audio/*,.mkv,.srt,.mp4,.mov,.webm,.apk,.apkm,.xapk,.apks">
             <button onclick="subir()">SUBIR A LA PANTALLA</button>
             <div id="lista"></div>
             <h2>ENVIAR UN ENLACE</h2>
@@ -60,7 +60,7 @@ final class Pages {
               var x=new XMLHttpRequest();
               x.open('POST','/upload?name='+encodeURIComponent(f.name));
               x.upload.onprogress=function(e){ if(e.lengthComputable){bar.style.width=(100*e.loaded/e.total)+'%';} };
-              x.onload=function(){ if(x.status==200){st.className='ok';st.textContent='Listo en la pantalla';bar.style.width='100%';}
+              x.onload=function(){ if(x.status==200){st.className='ok';st.textContent=(/\\.(apk|apkm|xapk|apks)$/i.test(f.name)?'Listo. Para instalarla, toca INSTALAR en la pantalla del carro':'Listo en la pantalla');bar.style.width='100%';}
                                    else {st.className='err';st.textContent=x.responseText||('Error '+x.status);} };
               x.onerror=function(){st.className='err';st.textContent='Se corto la conexion';};
               x.send(f);
