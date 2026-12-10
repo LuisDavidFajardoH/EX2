@@ -79,7 +79,10 @@ public final class VideosActivity extends Activity implements VideoSeek.Host {
         TextView h = label("VIDEOS", 22, Color.WHITE, true);
         h.setLetterSpacing(0.25f);
         head.addView(h, new LinearLayout.LayoutParams(0, -2, 1));
-        head.addView(btn("ACTUALIZAR", v -> load()), new LinearLayout.LayoutParams(-2, dp(46)));
+        head.addView(btn("DIAGNÓSTICO", v -> runDiag()), new LinearLayout.LayoutParams(-2, dp(46)));
+        LinearLayout.LayoutParams al = new LinearLayout.LayoutParams(-2, dp(46));
+        al.leftMargin = dp(10);
+        head.addView(btn("ACTUALIZAR", v -> load()), al);
         LinearLayout.LayoutParams cl = new LinearLayout.LayoutParams(-2, dp(46));
         cl.leftMargin = dp(10);
         head.addView(btn("CERRAR", v -> finish()), cl);
@@ -224,7 +227,7 @@ public final class VideosActivity extends Activity implements VideoSeek.Host {
         }).start();
     }
 
-    private static List<Item> findUsbVideos() {
+    static List<Item> findUsbVideos() {
         List<java.io.File> roots = new ArrayList<>();
         java.io.File[] vols = new java.io.File("/storage").listFiles();
         if (vols != null) for (java.io.File v : vols) {
@@ -274,6 +277,37 @@ public final class VideosActivity extends Activity implements VideoSeek.Host {
         r.addView(t, new LinearLayout.LayoutParams(0, -2, 1));
         r.addView(btn("VER", v -> play(it)), new LinearLayout.LayoutParams(-2, dp(46)));
         return r;
+    }
+
+    private void runDiag() {
+        Toast.makeText(this, "Revisando video y USB (unos segundos)...", Toast.LENGTH_SHORT).show();
+        new Thread(() -> {
+            String rep = VideoDiag.run(findUsbVideos());
+            try {
+                java.io.File d = new java.io.File("/sdcard/Download");
+                d.mkdirs();
+                try (java.io.FileOutputStream o = new java.io.FileOutputStream(new java.io.File(d, "ex2lite_video_usb.txt"))) {
+                    o.write(rep.getBytes("UTF-8"));
+                }
+            } catch (Throwable ignored) {}
+            ui.post(() -> showReport(rep));
+        }).start();
+    }
+
+    private void showReport(String rep) {
+        TextView t = new TextView(this);
+        t.setText(rep);
+        t.setTextSize(12);
+        t.setTypeface(Typeface.MONOSPACE);
+        t.setTextColor(Color.WHITE);
+        t.setPadding(dp(18), dp(12), dp(18), dp(12));
+        ScrollView sv = new ScrollView(this);
+        sv.addView(t);
+        new android.app.AlertDialog.Builder(this, android.app.AlertDialog.THEME_DEVICE_DEFAULT_DARK)
+                .setTitle("Diagnóstico de video y USB (guardado en Descargas)")
+                .setView(sv)
+                .setPositiveButton("CERRAR", null)
+                .show();
     }
 
     // ------------------------------------------------------------ reproductor
