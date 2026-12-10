@@ -79,7 +79,10 @@ public final class VideosActivity extends Activity implements VideoSeek.Host {
         TextView h = label("VIDEOS", 22, Color.WHITE, true);
         h.setLetterSpacing(0.25f);
         head.addView(h, new LinearLayout.LayoutParams(0, -2, 1));
-        head.addView(btn("DIAGNÓSTICO", v -> runDiag()), new LinearLayout.LayoutParams(-2, dp(46)));
+        head.addView(btn("DESDE iPHONE", v -> startActivity(new Intent(this, SendActivity.class))), new LinearLayout.LayoutParams(-2, dp(46)));
+        LinearLayout.LayoutParams dl = new LinearLayout.LayoutParams(-2, dp(46));
+        dl.leftMargin = dp(10);
+        head.addView(btn("DIAGNÓSTICO", v -> runDiag()), dl);
         LinearLayout.LayoutParams al = new LinearLayout.LayoutParams(-2, dp(46));
         al.leftMargin = dp(10);
         head.addView(btn("ACTUALIZAR", v -> load()), al);
@@ -236,6 +239,7 @@ public final class VideosActivity extends Activity implements VideoSeek.Host {
         }
         roots.add(new java.io.File("/sdcard/Download"));
         roots.add(new java.io.File("/sdcard/Movies"));
+        roots.add(new java.io.File("/sdcard/Android/data/com.david.ex2lite/files/Movies"));
         List<Item> out = new ArrayList<>();
         for (java.io.File r : roots) scanDir(r, 0, out);
         return out;

@@ -886,6 +886,11 @@ public class MainActivity extends Activity {
         LinearLayout.LayoutParams vl = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(42));
         vl.leftMargin = dp(8);
         hrow.addView(vids, vl);
+        Button snd = ghost("DESDE iPHONE");
+        snd.setOnClickListener(v -> startActivity(new android.content.Intent(this, SendActivity.class)));
+        LinearLayout.LayoutParams sl2 = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(42));
+        sl2.leftMargin = dp(8);
+        hrow.addView(snd, sl2);
         c.addView(hrow);
         appsInfo = tv("", 11, DIM, null);
         appsInfo.setPadding(0, dp(6), 0, 0);
