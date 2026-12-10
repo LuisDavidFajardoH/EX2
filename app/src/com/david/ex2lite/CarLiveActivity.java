@@ -30,6 +30,8 @@ public final class CarLiveActivity extends Activity {
     static final int GEAR = 289408001, SPEED = 291504647, SOC = 557885165;
     static final int DOOR_POS = 0x264020a9, DOOR_LOCK = 0x264020aa, WINDOW_POS = 0x234020ab;
     static final int AVAS_SWITCH = 0x2140a148, AVAS_VOLUME = 0x2140a149;
+    /** Tipo de sonido del AVAS (1..3) usado por la app Sapo; y dos propiedades de "alarma de baja velocidad" del carro. */
+    static final int AVAS_TYPE = 557871191, LOW_AVAIL = 0x2140b046, LOW_SRC = 0x2140b047;
     static final int[] DOOR_AREAS = {0x1, 0x4, 0x10, 0x40, 0x10000000, 0x20000000};
     static final String[] DOOR_NAMES = {"delantera izq.", "delantera der.", "trasera izq.", "trasera der.", "capó", "baúl"};
     static final int[] WIN_AREAS = {0x10, 0x40, 0x100, 0x400, 0x10000};
@@ -81,6 +83,21 @@ public final class CarLiveActivity extends Activity {
         ol.leftMargin = dp(10);
         avas.addView(btn("VOLVER AL ORIGINAL", v -> avasOriginal()), ol);
         page.addView(avas);
+
+        LinearLayout ty = new LinearLayout(this);
+        ty.setGravity(Gravity.CENTER_VERTICAL);
+        ty.setPadding(0, 0, 0, dp(10));
+        ty.addView(label("Tipo de sonido del AVAS:", 14, 0xFFB8BDC6, false), new LinearLayout.LayoutParams(0, -2, 1));
+        for (int k = 1; k <= 3; k++) {
+            final int kk = k;
+            LinearLayout.LayoutParams tl = new LinearLayout.LayoutParams(-2, dp(44));
+            tl.leftMargin = dp(10);
+            ty.addView(btn("TIPO " + k, v -> avasType(kk)), tl);
+        }
+        LinearLayout.LayoutParams tol = new LinearLayout.LayoutParams(-2, dp(44));
+        tol.leftMargin = dp(10);
+        ty.addView(btn("ORIGINAL", v -> avasType(0)), tol);
+        page.addView(ty);
 
         LinearLayout win = new LinearLayout(this);
         win.setGravity(Gravity.CENTER_VERTICAL);
@@ -150,6 +167,8 @@ public final class CarLiveActivity extends Activity {
 
         s.append("\nAVAS interruptor: ").append(val(car.getInt(AVAS_SWITCH, 0))).append('\n');
         s.append("AVAS volumen:     ").append(val(car.getInt(AVAS_VOLUME, 0))).append('\n');
+        s.append("AVAS tipo de sonido (área 0 / 1): ").append(val(car.getInt(AVAS_TYPE, 0))).append(" / ").append(val(car.getInt(AVAS_TYPE, 1))).append('\n');
+        s.append("Alarma baja velocidad disponible / fuente: ").append(val(car.getInt(LOW_AVAIL, 0))).append(" / ").append(val(car.getInt(LOW_SRC, 0))).append('\n');
         Integer mode = car.avasMode();
         s.append("AVAS modo (sonido): ").append(mode == null ? "—" : String.valueOf(mode)).append('\n');
 
@@ -182,6 +201,24 @@ public final class CarLiveActivity extends Activity {
             boolean ok = car.setInt(AVAS_VOLUME, 0, target);
             Integer now = car.getInt(AVAS_VOLUME, 0);
             toast(ok && now != null && now == target ? "AVAS: " + cur + " → " + now + "  (original " + orig + ")"
+                    : "El carro no aceptó el cambio (sigue en " + (now == null ? "?" : now) + ")");
+        });
+    }
+
+    /** Cambia el tipo de sonido (1..3). 0 = volver al tipo que tenía al abrir esto por primera vez. Nunca apaga el sonido. */
+    private void avasType(int want) {
+        bg.post(() -> {
+            if (!connected) { toast("Sin conexión con el carro"); return; }
+            int area = -1; Integer cur = null;
+            for (int a = 0; a <= 1 && cur == null; a++) { cur = car.getInt(AVAS_TYPE, a); if (cur != null) area = a; }
+            if (cur == null) { toast("Este carro no expone el tipo de sonido (no pude leerlo)"); return; }
+            android.content.SharedPreferences p = Prefs.get(this);
+            if (!p.contains("avas_type_orig") && cur >= 1) p.edit().putInt("avas_type_orig", cur).apply();
+            int target = want == 0 ? p.getInt("avas_type_orig", cur) : want;
+            if (target < 1 || target > 3) { toast("Tipo no válido (" + target + ")"); return; }
+            boolean ok = car.setInt(AVAS_TYPE, area, target);
+            Integer now = car.getInt(AVAS_TYPE, area);
+            toast(ok && now != null && now == target ? "AVAS tipo: " + cur + " → " + now + "  (original " + p.getInt("avas_type_orig", cur) + ")"
                     : "El carro no aceptó el cambio (sigue en " + (now == null ? "?" : now) + ")");
         });
     }
