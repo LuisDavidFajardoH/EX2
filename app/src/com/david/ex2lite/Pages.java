@@ -38,7 +38,7 @@ final class Pages {
 
     static final String MAIN = HEAD + """
             <h2>ENVIAR ARCHIVOS (VIDEO, AUDIO, SUBTITULOS, APK)</h2>
-            <input id="f" type="file" multiple accept="video/*,audio/*,.mkv,.srt,.mp4,.mov,.webm,.apk,.apkm,.xapk,.apks">
+            <input id="f" type="file" multiple>
             <button onclick="subir()">SUBIR A LA PANTALLA</button>
             <div id="lista"></div>
             <h2>INFORMES DE LA PANTALLA</h2>
