@@ -21,7 +21,12 @@ public final class Rules {
     public static final String REGEN_ON = "rule_regen_on", REGEN = "rule_regen";
     public static final String AEB_ON = "rule_aeb_on";
     public static final String LAST = "rule_last";
-    public static final String WIN_ON = "rule_win_on", WIN_LVL = "rule_win_lvl";
+    public static final String WIN_ON = "rule_win_on", WIN_LVL = "rule_win_lvl", LAST_TXT = "rule_last_txt";
+
+    /** Reglas que necesitan el servicio en segundo plano. */
+    public static boolean carRulesOn(SharedPreferences p) {
+        return p.getBoolean(WIN_ON, false) || p.getBoolean(DRIVE_ON, false) || p.getBoolean(REGEN_ON, false) || p.getBoolean(AEB_ON, false);
+    }
     static final long MIN_GAP_MS = 10 * 60 * 1000;
     static final long DELAY_MS = 12_000;
 

@@ -13,7 +13,7 @@ public class BootReceiver extends BroadcastReceiver {
         String act = i.getAction();
         boolean rules = Intent.ACTION_BOOT_COMPLETED.equals(act) || "android.intent.action.ACTION_BOOT_HU".equals(act);
         KeeperService.start(c, rules);
-        WindowService.sync(c);
+        CarService.sync(c);
         if (Intent.ACTION_MY_PACKAGE_REPLACED.equals(i.getAction())) {
             SharedPreferences p = Prefs.get(c);
             boolean reopen = p.getBoolean(Prefs.REOPEN, false);

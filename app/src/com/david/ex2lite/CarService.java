@@ -13,12 +13,16 @@ import android.os.IBinder;
 import android.util.Log;
 
 /**
- * Regla "ventana al abrir la puerta": al abrir una puerta con el carro en P, su ventana (si está
+ * Servicio de reglas del carro (en segundo plano mientras haya alguna activa):
+ * 1) Ventana al abrir la puerta. 2) Al encender el carro (o al arrancar la pantalla con el carro listo)
+ * deja el modo de manejo, la regeneración y el AEB como pediste, durante 45 s, solo en P.
+ *
+ * Detalle de la ventana: regla "ventana al abrir la puerta": al abrir una puerta con el carro en P, su ventana (si está
  * totalmente arriba) baja un poco; cuando la puerta queda totalmente cerrada vuelve a donde estaba.
  * Solo BAJA al abrir; solo SUBE después de ver la puerta cerrada 1 s, y solo si la ventana sigue
  * donde la dejamos (si la moviste tú, no se toca). El antipinzamiento del carro sigue activo.
  */
-public class WindowService extends Service {
+public class CarService extends Service {
     static final String T = "EX2Lite";
     static final int DOOR_POS = 0x264020a9, WINDOW_POS = 0x234020ab;
     static final int[] DOOR = {0x1, 0x4, 0x10, 0x40};
@@ -35,13 +39,18 @@ public class WindowService extends Service {
     private final int[] lowered = {-1, -1, -1, -1};   // posición a la que la bajamos, -1 = no tocada
     private final int[] orig = {0, 0, 0, 0};
     private final long[] closedSince = {0, 0, 0, 0};
+    static final int EPTREADY = 0x2140a140;
+    static final long APPLY_WINDOW_MS = 45_000;
+    private Integer lastReady = null;
+    private boolean lastGearKnown = false, confirmedLogged = false;
+    private long nextSlow, nextApply, applyUntil;
 
     /** Arranca o detiene el servicio según la regla. */
     public static void sync(Context c) {
         SharedPreferences p = Prefs.get(c);
-        Intent i = new Intent(c, WindowService.class);
+        Intent i = new Intent(c, CarService.class);
         try {
-            if (p.getBoolean(Rules.WIN_ON, false)) c.startForegroundService(i);
+            if (Rules.carRulesOn(p)) c.startForegroundService(i);
             else c.stopService(i);
         } catch (Throwable t) { Log.w(T, "win sync", t); }
     }
@@ -61,7 +70,7 @@ public class WindowService extends Service {
     private void tick() {
         try {
             SharedPreferences p = Prefs.get(this);
-            if (!p.getBoolean(Rules.WIN_ON, false)) { stopSelf(); return; }
+            if (!Rules.carRulesOn(p)) { stopSelf(); return; }
             long now = System.currentTimeMillis();
             if (!connected) {
                 if (now >= nextTry) {
@@ -69,11 +78,65 @@ public class WindowService extends Service {
                     nextTry = now + RETRY_MS;
                 }
             } else {
-                int target = PCTS[Math.max(1, Math.min(4, p.getInt(Rules.WIN_LVL, 2))) - 1];
-                step(target, now);
+                if (p.getBoolean(Rules.WIN_ON, false)) {
+                    int target = PCTS[Math.max(1, Math.min(4, p.getInt(Rules.WIN_LVL, 2))) - 1];
+                    step(target, now);
+                }
+                if (now >= nextSlow) { nextSlow = now + 1000; slow(now); }
+                if (now < applyUntil && now >= nextApply) { nextApply = now + 2000; enforce(); }
             }
         } catch (Throwable t) { Log.w(T, "win tick", t); }
         h.postDelayed(this::tick, TICK);
+    }
+
+    /** Cada segundo: detecta el encendido (carro listo o marcha que pasa a estar disponible) y abre la ventana de aplicación. */
+    private void slow(long now) {
+        Integer r = car.getInt(EPTREADY, 0);
+        boolean ready = r != null && r != 0, prev = lastReady != null && lastReady != 0;
+        if (ready && !prev) trigger(now, "encendido");
+        lastReady = r;
+        Integer g = car.getInt(CarLink.GEAR, 0);
+        if (g == null) g = car.getInt(CarLink.GEAR, 1);
+        boolean known = g != null;
+        if (known && !lastGearKnown) trigger(now, "marcha disponible");
+        lastGearKnown = known;
+    }
+
+    private void trigger(long now, String why) {
+        if (now < applyUntil) return;
+        Log.i(T, "reglas del carro: " + why);
+        applyUntil = now + APPLY_WINDOW_MS;
+        nextApply = 0;
+        confirmedLogged = false;
+    }
+
+    /** Deja el carro como pediste. Se repite durante la ventana por si el carro cambia el modo después de arrancar. */
+    private void enforce() {
+        SharedPreferences p = Prefs.get(this);
+        if (!car.inParkOrUnknown()) return;
+        boolean allOk = true, changed = false;
+        String[] dn = {"ECO", "COMFORT", "SPORT"}, rn = {"BAJA", "MEDIA", "ALTA"};
+        StringBuilder txt = new StringBuilder();
+        if (p.getBoolean(Rules.DRIVE_ON, false)) {
+            int want = Math.max(1, Math.min(3, p.getInt(Rules.DRIVE, 2)));
+            int cur = car.drive();
+            if (cur != want) { changed |= car.setDrive(want); allOk = false; }
+            txt.append(dn[want - 1]);
+        }
+        if (p.getBoolean(Rules.REGEN_ON, false)) {
+            int want = Math.max(1, Math.min(3, p.getInt(Rules.REGEN, 2)));
+            int cur = car.regen();
+            if (cur != want) { changed |= car.setRegen(want); allOk = false; }
+            if (txt.length() > 0) txt.append(" · ");
+            txt.append("regeneración ").append(rn[want - 1]);
+        }
+        if (p.getBoolean(Rules.AEB_ON, false) && car.aebState() == 0) { changed |= car.setAebOn(); allOk = false; }
+        if (txt.length() == 0) return;
+        if (changed || (allOk && !confirmedLogged)) {
+            String hm = new java.text.SimpleDateFormat("HH:mm", java.util.Locale.US).format(new java.util.Date());
+            p.edit().putString(Rules.LAST_TXT, hm + "  " + txt + (allOk ? " (ya estaba así)" : " (aplicado)")).apply();
+            if (allOk) confirmedLogged = true;
+        }
     }
 
     private void step(int target, long now) {
@@ -116,7 +179,7 @@ public class WindowService extends Service {
         }
         return new Notification.Builder(this, "ex2lite")
                 .setContentTitle("EX2 Lite")
-                .setContentText("Ventanas al abrir puertas")
+                .setContentText("Reglas del carro activas")
                 .setSmallIcon(android.R.drawable.ic_menu_preferences)
                 .build();
     }

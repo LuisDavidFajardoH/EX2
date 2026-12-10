@@ -62,15 +62,15 @@ public final class RulesPanel {
 
     public void render() {
         body.removeAllViews();
-        WindowService.sync(a);
+        CarService.sync(a);
 
         LinearLayout c1 = card("Ventana baja al abrir la puerta", "Con el carro en P. Vuelve a subir al cerrar la puerta.", Rules.WIN_ON);
         c1.addView(seg(Rules.WIN_LVL, new String[]{"5 %", "8 %", "12 %", "15 %"}));
-        LinearLayout c2 = card("Modo de manejo", "Se aplica al encender, solo en P.", Rules.DRIVE_ON);
+        LinearLayout c2 = card("Modo de manejo", "Cada vez que enciendes el carro, solo en P.", Rules.DRIVE_ON);
         c2.addView(seg(Rules.DRIVE, new String[]{"ECO", "COMFORT", "SPORT"}));
         body.addView(pair(c1, c2));
 
-        LinearLayout c3 = card("Regeneración", "Se aplica al encender, solo en P.", Rules.REGEN_ON);
+        LinearLayout c3 = card("Regeneración", "Cada vez que enciendes el carro, solo en P.", Rules.REGEN_ON);
         c3.addView(seg(Rules.REGEN, new String[]{"BAJA", "MEDIA", "ALTA"}));
         LinearLayout c4 = card("Frenado automático (AEB)", "Si está apagado al encender, lo enciende. Apagarlo es solo manual.", Rules.AEB_ON);
         c4.addView(valueRow("Mantener ENCENDIDO", null, null));
@@ -86,8 +86,9 @@ public final class RulesPanel {
         String pkg = p.getString(Rules.APP_PKG, "");
         LinearLayout c7 = card("Abrir una app", "Elige algo útil para manejar, como Waze o música.", Rules.APP_ON);
         c7.addView(valueRow(pkg.isEmpty() ? "Ninguna elegida" : appName(pkg), "CAMBIAR", this::pickApp));
-        LinearLayout c8 = card("Probar ahora", "Corre solo ~12 s después de encender, máximo una vez cada 10 min.", null);
-        c8.addView(valueRow("Aplicar las reglas activas ya", "PROBAR", this::test));
+        LinearLayout c8 = card("Última aplicación", "Se aplica al encender el carro y se verifica 45 s.", null);
+        String last = p.getString(Rules.LAST_TXT, "");
+        c8.addView(valueRow(last.isEmpty() ? "Aún no se ha aplicado" : "Última: " + last, "PROBAR", this::test));
         body.addView(pair(c7, c8));
     }
 
