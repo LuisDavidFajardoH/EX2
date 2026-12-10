@@ -2,7 +2,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.david.ex2lite"
     android:sharedUserId="android.uid.system"
-    android:versionCode="38" android:versionName="8.4">
+    android:versionCode="39" android:versionName="8.5">
 
     <uses-sdk android:minSdkVersion="28" android:targetSdkVersion="28" />
 
@@ -61,7 +61,7 @@
         <service android:name=".KeeperService" android:exported="false"
             android:directBootAware="true" />
 
-        <service android:name=".WindowService" android:exported="false" />
+        <service android:name=".CarService" android:exported="false" />
 
         <receiver android:name=".BootReceiver" android:exported="true"
             android:directBootAware="true">

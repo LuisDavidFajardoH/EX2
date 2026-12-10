@@ -1,7 +1,7 @@
 {
-  "versionCode": 38,
-  "versionName": "8.4",
+  "versionCode": 39,
+  "versionName": "8.5",
   "apkUrl": "https://raw.githubusercontent.com/LuisDavidFajardoH/ex2/main/update/ex2lite.apk",
-  "sha256": "b45951381894dac3c3dd950aba775dfd9b95da11428b934d3beebf897e7e308b",
-  "notes": "Reglas de arranque como página REGLAS dentro de la landing; se quita la página CARRO"
+  "sha256": "67fef00f1e71508bbfeaf746b3e4b020a8e2a19995e353e91d3f413f67437fc3",
+  "notes": "Modo de manejo, regeneración y AEB se aplican cada vez que enciendes el carro"
 }
