@@ -74,10 +74,36 @@ public final class Diag {
         s.append("-- apps del carro:\n");
         s.append(root(c, "pm list packages 2>/dev/null | grep -i -E 'window|door|vehicle|carservice|ecarx|xecar|body' | head -20"));
         s.append("-- puertas/ventanas segun el servicio del carro:\n");
-        s.append(root(c, "timeout 5 dumpsys car_service 2>/dev/null | grep -i -E 'window|door' | head -20"));
+        String props = root(c, "timeout 7 dumpsys car_service 2>/dev/null | sed -n 's/^Property:\\(0x[0-9a-f]*\\),Property name:\\([A-Za-z0-9_]*\\),access:\\(0x[0-9]\\).*/\\1 \\2 acceso=\\3/p'");
+        int total = props.isEmpty() ? 0 : props.split("\n").length;
+        try {
+            java.io.File d = new java.io.File("/sdcard/Download");
+            d.mkdirs();
+            try (java.io.FileOutputStream o = new java.io.FileOutputStream(new java.io.File(d, "ex2lite_propiedades.txt"))) {
+                o.write(props.getBytes("UTF-8"));
+            }
+        } catch (Throwable ignored) {}
+        s.append("Total de propiedades del carro: ").append(total).append(" (lista completa en Descargas/ex2lite_propiedades.txt)\n");
+        StringBuilder sel = new StringBuilder();
+        for (String l : props.split("\n")) {
+            String u = l.toUpperCase(java.util.Locale.ROOT);
+            if (u.contains("DOOR") || u.contains("WINDOW") || u.contains("SPEED") || u.contains("GEAR") || u.contains("AVAS")
+                    || u.contains("TRUNK") || u.contains("MIRROR") || u.contains("SUNROOF") || u.contains("SOC") || u.contains("BATT")
+                    || u.contains("AEB") || u.contains("TPMS") || u.contains("TIRE")) sel.append(l).append('\n');
+        }
+        s.append(sel.length() == 0 ? "(ninguna coincidencia)\n" : sel.toString());
         s.append("-- propiedades del vehiculo (HAL):\n");
         s.append(root(c, "timeout 5 dumpsys android.hardware.automotive.vehicle@2.0::IVehicle/default 2>/dev/null | grep -i -E 'window|door|speed|battery|soc' | head -20; "
                 + "ls /vendor/bin/hw 2>/dev/null | grep -i -E 'vehicle|car|ecarx' | head -10"));
+
+        s.append("\n== AVAS: SONIDOS Y MODO ACTUAL (solo lectura) ==\n");
+        s.append(root(c, "ls -l /system/etc/avas 2>/dev/null | head -30"));
+        s.append(root(c, "settings get system audio_avas_mode; settings get global audio_avas_mode; settings get secure audio_avas_mode"));
+        try {
+            CarLink cl = new CarLink();
+            cl.connect(c);
+            s.append("Modo AVAS segun el carro: ").append(cl.avasMode()).append('\n');
+        } catch (Throwable t) { s.append("Modo AVAS segun el carro: no se pudo leer\n"); }
 
         s.append("\n== DRM (Widevine) ==\n");
         try {

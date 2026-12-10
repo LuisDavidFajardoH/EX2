@@ -1,7 +1,7 @@
 {
-  "versionCode": 31,
-  "versionName": "7.7",
+  "versionCode": 32,
+  "versionName": "7.8",
   "apkUrl": "https://raw.githubusercontent.com/LuisDavidFajardoH/ex2/main/update/ex2lite.apk",
-  "sha256": "ace9c47eb34093c3bf4ff04254a1729bf188c68d7b996e083f7bd5ed7f846e5c",
-  "notes": "Reglas de arranque: modo de manejo, regeneración y mantener el frenado automático (AEB) encendido"
+  "sha256": "6a73ebf4d9d5c8a145b2a7254c3cb7fd81e0163bc4f06e640234ba8156b688ed",
+  "notes": "Diagnóstico: lista completa de propiedades del carro, sonidos y modo del AVAS; informes descargables desde el iPhone"
 }

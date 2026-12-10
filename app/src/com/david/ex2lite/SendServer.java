@@ -126,7 +126,9 @@ final class SendServer {
             try { len = Long.parseLong(h.get("content-length")); } catch (Throwable ignored) {}
             boolean authed = token.equals(cookie(h.get("cookie"), "ex2"));
 
-            if (method.equals("GET") && path.equals("/")) {
+            if (method.equals("GET") && path.startsWith("/f/") && authed) {
+                report(out, path.substring(3));
+            } else if (method.equals("GET") && path.equals("/")) {
                 respond(out, 200, "text/html; charset=utf-8", authed ? Pages.MAIN : Pages.LOGIN, null);
             } else if (method.equals("POST") && path.equals("/login")) {
                 login(in, out, len);
@@ -144,6 +146,19 @@ final class SendServer {
         } finally {
             try { s.close(); } catch (IOException ignored) {}
         }
+    }
+
+    /** Devuelve un informe de texto de la pantalla (solo ex2lite_*.txt de Descargas) para verlo o compartirlo desde el iPhone. */
+    private void report(OutputStream out, String name) throws IOException {
+        if (!name.matches("ex2lite_[a-z_]+\\.txt")) { respond(out, 404, "text/plain; charset=utf-8", "No existe", null); return; }
+        File f = new File("/sdcard/Download", name);
+        if (!f.isFile() || f.length() > 2L * 1048576) { respond(out, 404, "text/plain; charset=utf-8", "Todavia no hay ese informe en la pantalla", null); return; }
+        byte[] b = new byte[(int) f.length()];
+        try (java.io.FileInputStream in = new java.io.FileInputStream(f)) {
+            int off = 0, r;
+            while (off < b.length && (r = in.read(b, off, b.length - off)) > 0) off += r;
+        }
+        respond(out, 200, "text/plain; charset=utf-8", new String(b, "UTF-8"), null);
     }
 
     private void login(InputStream in, OutputStream out, long len) throws IOException {
