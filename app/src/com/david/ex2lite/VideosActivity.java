@@ -178,14 +178,79 @@ public final class VideosActivity extends Activity implements VideoSeek.Host {
         if (items == null) {
             info.setText("No se pudo leer la lista");
             list.addView(label("No pude consultar el repositorio (¿hay internet?). " + (err != null ? err : ""), 14, 0xFFB8BDC6, false));
+            addUsbSection();
             return;
         }
         info.setText(items.size() + (items.size() == 1 ? " video" : " videos") + " en el repositorio");
         if (items.isEmpty()) {
             list.addView(label("Todavía no hay videos. Sube archivos .mp4 a la carpeta videos del repositorio (o a la release \"videos\") y toca ACTUALIZAR.", 14, 0xFFB8BDC6, false));
+            addUsbSection();
             return;
         }
         for (Item it : items) list.addView(row(it));
+        addUsbSection();
+    }
+
+    private LinearLayout usbBox;
+
+    private void addUsbSection() {
+        LinearLayout head = new LinearLayout(this);
+        head.setGravity(Gravity.CENTER_VERTICAL);
+        head.setPadding(0, dp(18), 0, dp(8));
+        TextView h = label("DESDE USB", 12, 0xFF8A909A, true);
+        h.setLetterSpacing(0.3f);
+        head.addView(h, new LinearLayout.LayoutParams(0, -2, 1));
+        head.addView(btn("BUSCAR EN USB", v -> scanUsb()), new LinearLayout.LayoutParams(-2, dp(42)));
+        list.addView(head);
+        usbBox = new LinearLayout(this);
+        usbBox.setOrientation(LinearLayout.VERTICAL);
+        list.addView(usbBox);
+        scanUsb();
+    }
+
+    private void scanUsb() {
+        usbBox.removeAllViews();
+        usbBox.addView(label("Buscando en la USB...", 13, 0xFFB8BDC6, false));
+        new Thread(() -> {
+            List<Item> found = findUsbVideos();
+            ui.post(() -> {
+                usbBox.removeAllViews();
+                if (found.isEmpty()) {
+                    usbBox.addView(label("No encontré videos. Pon la USB, que tenga los videos en .mp4/.mkv/.webm, y toca BUSCAR EN USB.", 13, 0xFFB8BDC6, false));
+                    return;
+                }
+                for (Item it : found) usbBox.addView(row(it));
+            });
+        }).start();
+    }
+
+    private static List<Item> findUsbVideos() {
+        List<java.io.File> roots = new ArrayList<>();
+        java.io.File[] vols = new java.io.File("/storage").listFiles();
+        if (vols != null) for (java.io.File v : vols) {
+            String n = v.getName();
+            if (!n.equals("emulated") && !n.equals("self")) roots.add(v);
+        }
+        roots.add(new java.io.File("/sdcard/Download"));
+        roots.add(new java.io.File("/sdcard/Movies"));
+        List<Item> out = new ArrayList<>();
+        for (java.io.File r : roots) scanDir(r, 0, out);
+        return out;
+    }
+
+    private static void scanDir(java.io.File d, int depth, List<Item> out) {
+        java.io.File[] fs = d.listFiles();
+        if (fs == null || out.size() >= 80) return;
+        java.util.Arrays.sort(fs);
+        for (java.io.File f : fs) {
+            if (f.isFile() && isVideo(f.getName())) {
+                Item it = new Item();
+                it.name = f.getName();
+                it.url = f.getAbsolutePath();
+                it.size = f.length();
+                out.add(it);
+            } else if (f.isDirectory() && depth < 3 && !f.getName().startsWith(".")) scanDir(f, depth + 1, out);
+        }
     }
 
     private View row(Item it) {
@@ -205,7 +270,7 @@ public final class VideosActivity extends Activity implements VideoSeek.Host {
         n.setSingleLine(true);
         n.setEllipsize(android.text.TextUtils.TruncateAt.END);
         t.addView(n);
-        t.addView(label(it.size / 1048576 + " MB", 11, 0xFF8A909A, false));
+        t.addView(label(it.size / 1048576 + " MB" + (it.url.startsWith("/") ? "  ·  USB" : "  ·  repositorio"), 11, 0xFF8A909A, false));
         r.addView(t, new LinearLayout.LayoutParams(0, -2, 1));
         r.addView(btn("VER", v -> play(it)), new LinearLayout.LayoutParams(-2, dp(46)));
         return r;
@@ -282,7 +347,7 @@ public final class VideosActivity extends Activity implements VideoSeek.Host {
         controls.setVisibility(View.VISIBLE);
         timeTxt.setText("Cargando...");
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
-        vv.setVideoURI(Uri.parse(it.url));
+        if (it.url.startsWith("/")) vv.setVideoPath(it.url); else vv.setVideoURI(Uri.parse(it.url));
         ui.removeCallbacks(hide);
     }
 
