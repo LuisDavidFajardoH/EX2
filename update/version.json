@@ -1,7 +1,7 @@
 {
-  "versionCode": 36,
-  "versionName": "8.2",
+  "versionCode": 37,
+  "versionName": "8.3",
   "apkUrl": "https://raw.githubusercontent.com/LuisDavidFajardoH/ex2/main/update/ex2lite.apk",
-  "sha256": "1c37f80e7fa9165a30a8e774fdfb9a4015edcdee0234ee5b6bac67995b24fd5e",
-  "notes": "Ventana sube más rápido; AVAS: prueba de tipo de sonido 1-3"
+  "sha256": "ffd03b238b75c3495f9af5fd8c3bd5dba9180ab353883bdee308962f8ace197e",
+  "notes": "Nueva página CARRO en la landing: puertas, ventanas, marcha y batería en vivo"
 }
