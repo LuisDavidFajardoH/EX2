@@ -42,6 +42,19 @@ public final class Diag {
                     .append("  ").append(Math.round(wm.getDefaultDisplay().getRefreshRate())).append(" Hz\n");
         }
 
+        s.append("\n== VERSION DEL SISTEMA (solo lectura) ==\n");
+        s.append("Compilacion: ").append(Build.DISPLAY).append('\n');
+        s.append("Version interna: ").append(prop("ro.build.version.incremental")).append("  fecha: ")
+                .append(new java.text.SimpleDateFormat("yyyy-MM-dd", Locale.US).format(new java.util.Date(Build.TIME))).append('\n');
+        s.append("Parche de seguridad: ").append(Build.VERSION.SECURITY_PATCH).append('\n');
+        s.append("Huella: ").append(Build.FINGERPRINT).append('\n');
+        s.append("Estado de arranque: ").append(prop("ro.boot.verifiedbootstate")).append("  bloqueado: ")
+                .append(prop("ro.boot.flash.locked")).append("  depurable: ").append(prop("ro.debuggable")).append('\n');
+        s.append("-- propiedades de version / ECARX / OTA:\n");
+        s.append(root(c, "getprop | grep -i -E 'ecarx|xecar|ota|mcu|hu\\.ver|soft.?ver|sw.?ver|version\\.(base|full)' | head -25"));
+        s.append("-- apps de actualizacion instaladas:\n");
+        s.append(root(c, "pm list packages 2>/dev/null | grep -i -E 'ota|upgrade|update|ecarx|xecar' | head -20"));
+
         s.append("\n== DRM (Widevine) ==\n");
         try {
             MediaDrm d = new MediaDrm(WIDEVINE);

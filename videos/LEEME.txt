@@ -1,0 +1,4 @@
+Videos para la página VIDEOS de EX2 Lite.
+- Hasta 100 MB por archivo: súbelos a esta carpeta (videos/).
+- Más grandes (hasta 2 GB): crea una "release" con la etiqueta  videos  y adjunta ahí los .mp4.
+Formatos: mp4 (H.264/H.265), webm (VP9), mkv. Mejor 1080p o menos.
