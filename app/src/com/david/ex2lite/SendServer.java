@@ -23,22 +23,23 @@ import java.util.concurrent.atomic.AtomicInteger;
 /**
  * Servidor web mínimo para mandar cosas desde el iPhone a la pantalla por la red local.
  * Protegido con un código de 6 dígitos que solo se ve en la pantalla del carro.
- * Solo acepta videos, subtítulos y audio (nunca APK) y enlaces http/https.
+ * Acepta videos, audio, subtítulos, paquetes de apps y enlaces http/https. Un APK solo se guarda:
+ * nunca se instala sin que alguien lo toque en la pantalla del carro.
  */
 final class SendServer {
     interface Callback {
-        void onFile(String name, long size);
+        void onFile(File file, long size);
         void onLink(String url);
         void onProgress(String name, long done, long total);
         void onError(String msg);
     }
 
     private static final String[] OK_EXT = {".mp4", ".m4v", ".mkv", ".webm", ".mov", ".3gp", ".ts",
-            ".srt", ".mp3", ".m4a", ".aac", ".flac", ".ogg", ".wav"};
+            ".srt", ".mp3", ".m4a", ".aac", ".flac", ".ogg", ".wav", ".apk", ".apkm", ".xapk", ".apks"};
 
     final String pin;
     private final String token;
-    private final File dir;
+    private final File dir, apkDir;
     private final Callback cb;
     private ServerSocket ss;
     private volatile boolean running;
@@ -47,8 +48,9 @@ final class SendServer {
     private long lockedUntil;
     private final AtomicInteger active = new AtomicInteger();
 
-    SendServer(File dir, Callback cb) {
+    SendServer(File dir, File apkDir, Callback cb) {
         this.dir = dir;
+        this.apkDir = apkDir;
         this.cb = cb;
         SecureRandom r = new SecureRandom();
         pin = String.format(Locale.US, "%06d", r.nextInt(1000000));
@@ -178,6 +180,7 @@ final class SendServer {
         String name = clean(param(query, "name"));
         if (name == null) { respond(out, 400, "text/plain; charset=utf-8", "Tipo de archivo no permitido", null); return; }
         if (len <= 0) { respond(out, 411, "text/plain; charset=utf-8", "Falta el tamano del archivo", null); return; }
+        File dir = isApk(name) ? apkDir : this.dir;
         dir.mkdirs();
         try {
             if (new StatFs(dir.getPath()).getAvailableBytes() - 300L * 1048576 < len) {
@@ -185,7 +188,7 @@ final class SendServer {
                 return;
             }
         } catch (Throwable ignored) {}
-        File dest = unique(name);
+        File dest = unique(dir, name);
         File part = new File(dir, dest.getName() + ".part");
         active.incrementAndGet();
         boolean ok = false;
@@ -210,14 +213,14 @@ final class SendServer {
         }
         if (ok) {
             if (!part.renameTo(dest)) { part.delete(); respond(out, 500, "text/plain; charset=utf-8", "No pude guardar el archivo", null); return; }
-            cb.onFile(dest.getName(), len);
+            cb.onFile(dest, len);
             respond(out, 200, "text/plain; charset=utf-8", "ok", null);
         }
     }
 
     // ------------------------------------------------------------ utilidades
 
-    private File unique(String name) {
+    private static File unique(File dir, String name) {
         File f = new File(dir, name);
         if (!f.exists()) return f;
         int dot = name.lastIndexOf('.');
@@ -248,6 +251,11 @@ final class SendServer {
         String low = n.toLowerCase(Locale.ROOT);
         for (String e : OK_EXT) if (low.endsWith(e) && low.length() > e.length()) return n;
         return null;
+    }
+
+    static boolean isApk(String name) {
+        String low = name.toLowerCase(Locale.ROOT);
+        return low.endsWith(".apk") || low.endsWith(".apkm") || low.endsWith(".xapk") || low.endsWith(".apks");
     }
 
     private static String param(String query, String key) {

@@ -1,7 +1,7 @@
 {
-  "versionCode": 28,
-  "versionName": "7.4",
+  "versionCode": 29,
+  "versionName": "7.5",
   "apkUrl": "https://raw.githubusercontent.com/LuisDavidFajardoH/ex2/main/update/ex2lite.apk",
-  "sha256": "bafe5ea75ab817b2f040de9619329ae5f559eac6e50d6cc65476119b6956b825",
-  "notes": "DESDE iPHONE: recibe videos, audio, subtítulos y enlaces desde el iPhone por la red local, con código en pantalla"
+  "sha256": "66219e5b0661c4fa5d8ad00d900a27c0937602513510a8e89d02d554623ae69a",
+  "notes": "DESDE iPHONE: también recibe APK (se guardan y se instalan solo al tocar INSTALAR en la pantalla)"
 }

@@ -108,8 +108,19 @@ public final class SendActivity extends Activity implements SendServer.Callback 
         return ext != null ? ext : new File(getFilesDir(), "Movies");
     }
 
+    private File apkDir() {
+        File primary = new File(Environment.getExternalStorageDirectory(), "Download/EX2Lite");
+        try {
+            primary.mkdirs();
+            File t = new File(primary, ".prueba");
+            if (primary.isDirectory() && (t.exists() || t.createNewFile())) { t.delete(); return primary; }
+        } catch (Throwable ignored) {}
+        File ext = getExternalFilesDir("Download");
+        return ext != null ? ext : new File(getFilesDir(), "Download");
+    }
+
     private void startServer() {
-        server = new SendServer(targetDir(), this);
+        server = new SendServer(targetDir(), apkDir(), this);
         if (!server.start()) {
             server = null;
             infoTv.setText("No pude abrir el servidor (puertos ocupados).");
@@ -140,16 +151,61 @@ public final class SendActivity extends Activity implements SendServer.Callback 
         infoTv.setText("En el iPhone, con el hotspot conectado a la pantalla, abre Safari y entra a esta dirección. Luego escribe el código.");
         urlTv.setText(u.toString());
         pinTv.setText("Código:  " + server.pin);
-        progTv.setText("Los videos se guardan en: " + server.dir().getPath());
+        progTv.setText("Videos: " + server.dir().getPath() + "   ·   Apps: " + apkDir().getPath() + "\nSolo manda apps que tú mismo descargaste o compilaste: se instalan con acceso total al sistema.");
     }
 
     // ------------------------------------------------------------ callbacks (otro hilo)
 
-    @Override public void onFile(String name, long size) {
-        ui.post(() -> {
-            progTv.setText("");
-            list.addView(row("Recibido: " + name + "  ·  " + size / 1048576 + " MB", null), 0);
-        });
+    @Override public void onFile(File f, long size) {
+        boolean apk = AppInstaller.isPackage(f.getName());
+        new Thread(() -> {
+            String d = apk ? AppInstaller.describe(this, f) : f.getName();
+            ui.post(() -> {
+                progTv.setText("");
+                list.addView(apk ? apkRow(f, d, size) : row("Recibido: " + d + "  ·  " + size / 1048576 + " MB", null), 0);
+            });
+        }).start();
+    }
+
+    private View apkRow(File f, String desc, long size) {
+        LinearLayout r = new LinearLayout(this);
+        r.setGravity(Gravity.CENTER_VERTICAL);
+        r.setPadding(dp(18), dp(12), dp(14), dp(12));
+        r.setBackground(shape(0x33FFFFFF, 16));
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
+        lp.bottomMargin = dp(8);
+        r.setLayoutParams(lp);
+        LinearLayout col = new LinearLayout(this);
+        col.setOrientation(LinearLayout.VERTICAL);
+        TextView t = label("App recibida: " + desc, 15, Color.WHITE, true);
+        t.setSingleLine(true);
+        t.setEllipsize(android.text.TextUtils.TruncateAt.MIDDLE);
+        TextView st = label(size / 1048576 + " MB  ·  no se instala hasta que toques INSTALAR", 11, 0xFF8A909A, false);
+        col.addView(t);
+        col.addView(st);
+        r.addView(col, new LinearLayout.LayoutParams(0, -2, 1));
+        TextView b = btn("INSTALAR", null);
+        b.setOnClickListener(v -> installApk(f, b, st));
+        r.addView(b, new LinearLayout.LayoutParams(-2, dp(44)));
+        return r;
+    }
+
+    private boolean installing;
+
+    private void installApk(File f, TextView b, TextView status) {
+        if (installing) { Toast.makeText(this, "Ya hay una instalación en curso", Toast.LENGTH_SHORT).show(); return; }
+        installing = true;
+        b.setEnabled(false);
+        status.setText("Instalando...");
+        new Thread(() -> {
+            String err = AppInstaller.installFile(this, f);
+            ui.post(() -> {
+                installing = false;
+                b.setEnabled(true);
+                status.setText(err == null ? "Instalada" : err);
+                Toast.makeText(this, err == null ? "Instalada" : err, Toast.LENGTH_LONG).show();
+            });
+        }).start();
     }
 
     @Override public void onLink(String url) {
