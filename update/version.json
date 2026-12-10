@@ -1,7 +1,7 @@
 {
-  "versionCode": 27,
-  "versionName": "7.3",
+  "versionCode": 28,
+  "versionName": "7.4",
   "apkUrl": "https://raw.githubusercontent.com/LuisDavidFajardoH/ex2/main/update/ex2lite.apk",
-  "sha256": "2d389ccbbca706de0d148c9b09eb2950f2b900f977d40739a90e4712e96ef6c3",
-  "notes": "Diagnóstico: lista servicios y datos del carro (puertas, ventanas, batería), solo lectura"
+  "sha256": "bafe5ea75ab817b2f040de9619329ae5f559eac6e50d6cc65476119b6956b825",
+  "notes": "DESDE iPHONE: recibe videos, audio, subtítulos y enlaces desde el iPhone por la red local, con código en pantalla"
 }
