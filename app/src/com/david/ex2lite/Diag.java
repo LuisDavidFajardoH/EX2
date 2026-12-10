@@ -55,6 +55,17 @@ public final class Diag {
         s.append("-- apps de actualizacion instaladas:\n");
         s.append(root(c, "pm list packages 2>/dev/null | grep -i -E 'ota|upgrade|update|ecarx|xecar' | head -20"));
 
+        s.append("\n== AVAS / SONIDO DE ADVERTENCIA (solo lectura) ==\n");
+        s.append("-- ajustes del sistema:\n");
+        s.append(root(c, "(settings list system; settings list secure; settings list global) 2>/dev/null | grep -i -E 'avas|pedestrian|walker|lowspeed|low_speed|low-speed|warning.?sound|alert.?sound|vehicle.?sound' | head -20"));
+        s.append("-- propiedades:\n");
+        s.append(root(c, "getprop | grep -i -E 'avas|pedestrian|lowspeed|low_speed' | head -10"));
+        s.append("-- apps y servicios:\n");
+        s.append(root(c, "pm list packages 2>/dev/null | grep -i -E 'avas|pedestrian|vehiclesound|carsound|ecarx.*(audio|sound)' | head -10; "
+                + "service list 2>/dev/null | grep -i -E 'avas|vehicle|carservice|ecarx' | head -15"));
+        s.append("-- archivos de sonido:\n");
+        s.append(root(c, "find /system/media /system/etc /vendor/etc /vendor/firmware /oem /product /odm -maxdepth 4 -iname '*avas*' 2>/dev/null | head -15"));
+
         s.append("\n== DRM (Widevine) ==\n");
         try {
             MediaDrm d = new MediaDrm(WIDEVINE);

@@ -1,7 +1,7 @@
 {
-  "versionCode": 25,
-  "versionName": "7.1",
+  "versionCode": 26,
+  "versionName": "7.2",
   "apkUrl": "https://raw.githubusercontent.com/LuisDavidFajardoH/ex2/main/update/ex2lite.apk",
-  "sha256": "a92302bf3a5557ecdb2141d94f4a6a511ea41c201a6f8e9baed1a11551825384",
-  "notes": "VIDEOS: botón DIAGNÓSTICO (formatos de video/audio, tipo de disco, velocidad de la USB)"
+  "sha256": "e500073d9b3c8e609327e86ca72c932c1b1a294b71d5a234fc41bb1aefa19409",
+  "notes": "Diagnóstico: busca ajustes y archivos del AVAS (sonido de advertencia), solo lectura"
 }
