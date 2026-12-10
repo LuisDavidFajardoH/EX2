@@ -68,6 +68,29 @@ public final class RulesActivity extends Activity {
     private void render() {
         body.removeAllViews();
 
+        // ---- modo de manejo
+        LinearLayout dm = card();
+        dm.addView(titleRow("Modo de manejo", Rules.DRIVE_ON));
+        dm.addView(choices(Rules.DRIVE, new String[]{"ECO", "COMFORT", "SPORT"}));
+        body.addView(dm);
+
+        // ---- regeneración
+        LinearLayout rg = card();
+        rg.addView(titleRow("Regeneración", Rules.REGEN_ON));
+        rg.addView(choices(Rules.REGEN, new String[]{"BAJA", "MEDIA", "ALTA"}));
+        TextView note = label("El modo y la regeneración solo se cambian con el carro en P.", 11, 0xFF8A909A, false);
+        note.setPadding(0, dp(8), 0, 0);
+        rg.addView(note);
+        body.addView(rg);
+
+        // ---- frenado automático
+        LinearLayout ab = card();
+        ab.addView(titleRow("Frenado automático (AEB): mantener ENCENDIDO", Rules.AEB_ON));
+        TextView an = label("Si el carro lo trae apagado al encender, lo enciende. Para apagarlo, hazlo tú desde los ajustes del carro cuando lo necesites.", 11, 0xFF8A909A, false);
+        an.setPadding(0, dp(8), 0, 0);
+        ab.addView(an);
+        body.addView(ab);
+
         // ---- volumen
         LinearLayout v = card();
         v.addView(titleRow("Volumen", Rules.VOL_ON));
@@ -119,6 +142,22 @@ public final class RulesActivity extends Activity {
         TextView t = btn(on ? "ACTIVADO" : "APAGADO", x -> { p.edit().putBoolean(key, !p.getBoolean(key, false)).apply(); render(); });
         t.setTextColor(on ? 0xFF6DFF9A : 0xFF8A909A);
         r.addView(t, new LinearLayout.LayoutParams(dp(150), dp(44)));
+        return r;
+    }
+
+    private LinearLayout choices(String key, String[] names) {
+        LinearLayout r = new LinearLayout(this);
+        r.setPadding(0, dp(10), 0, 0);
+        int cur = p.getInt(key, 2);
+        for (int i = 0; i < names.length; i++) {
+            final int level = i + 1;
+            TextView t = btn(names[i], x -> { p.edit().putInt(key, level).apply(); render(); });
+            if (cur == level) t.setBackground(shape(accent & 0x00FFFFFF | 0x66000000, 12));
+            if (cur == level) t.setTextColor(Color.WHITE);
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, dp(46), 1);
+            if (i > 0) lp.leftMargin = dp(10);
+            r.addView(t, lp);
+        }
         return r;
     }
 

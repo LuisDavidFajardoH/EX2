@@ -1,7 +1,7 @@
 {
-  "versionCode": 30,
-  "versionName": "7.6",
+  "versionCode": 31,
+  "versionName": "7.7",
   "apkUrl": "https://raw.githubusercontent.com/LuisDavidFajardoH/ex2/main/update/ex2lite.apk",
-  "sha256": "bef96393a64d194d644d39daaa8a73749c32b2a8bc772c19c137f4eee3882c3e",
-  "notes": "REGLAS DE ARRANQUE: volumen, Wi-Fi y abrir una app al encender el carro"
+  "sha256": "ace9c47eb34093c3bf4ff04254a1729bf188c68d7b996e083f7bd5ed7f846e5c",
+  "notes": "Reglas de arranque: modo de manejo, regeneración y mantener el frenado automático (AEB) encendido"
 }
