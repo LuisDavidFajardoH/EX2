@@ -24,6 +24,7 @@ public final class CarLink {
     public static final int GEAR_PARK = 4;
 
     private CarPropertyManager cpm;
+    private Object audio;
 
     public boolean connect(Context c) {
         if (cpm != null) return true;
@@ -36,6 +37,7 @@ public final class CarLink {
                 try { Thread.sleep(100); } catch (InterruptedException ignored) {}
             }
             cpm = (CarPropertyManager) car.getCarManager(Car.PROPERTY_SERVICE);
+            try { audio = car.getCarManager("audio"); } catch (Throwable ignored) { audio = null; }
             return cpm != null;
         } catch (Throwable t) {
             Log.w(T, "connect", t);
@@ -73,6 +75,11 @@ public final class CarLink {
             try { return cpm.getIntProperty(GEAR, a) == GEAR_PARK; } catch (Throwable ignored) {}
         }
         return true;
+    }
+
+    /** Modo del sonido de advertencia (AVAS): 0 = mudo, otro número = un sonido. null si no se pudo leer. Solo lectura. */
+    public Integer avasMode() {
+        try { return (Integer) audio.getClass().getMethod("getAVASMode").invoke(audio); } catch (Throwable t) { return null; }
     }
 
     /** 1 encendido, 0 apagado, -1 no se pudo leer. */
