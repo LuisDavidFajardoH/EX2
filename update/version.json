@@ -1,7 +1,7 @@
 {
-  "versionCode": 33,
-  "versionName": "7.9",
+  "versionCode": 34,
+  "versionName": "8.0",
   "apkUrl": "https://raw.githubusercontent.com/LuisDavidFajardoH/ex2/main/update/ex2lite.apk",
-  "sha256": "a206a59182f625c081883a0d2804b3453b517b9540fbc1490c01fb7371907d0f",
-  "notes": "CARRO EN VIVO: puertas, seguros, ventanas, marcha, batería, AVAS; subir el volumen del AVAS"
+  "sha256": "afc70a5fb1077a9cbc804a0af3e8220759f48eb6e91e697dfbe11f5841605c1d",
+  "notes": "CARRO EN VIVO: prueba de ventana (bajar al 8 % / subir)"
 }
