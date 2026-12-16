@@ -9,3 +9,6 @@ app/ex2lite.apk
 *.idsig
 config.bat
 node_modules
+
+# editor (no se versiona)
+.vscode/
